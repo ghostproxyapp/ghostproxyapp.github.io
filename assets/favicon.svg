@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="GhostProxy mark">
+  <rect x="0" y="0" width="64" height="64" rx="12" fill="#0B4F8A" />
+  <rect x="14" y="14" width="36" height="36" rx="6" fill="none" stroke="#F3F6FA" stroke-width="4" />
+  <path d="M32 22v10h10" fill="none" stroke="#D6EAF8" stroke-width="4" stroke-linecap="square" />
+  <rect x="22" y="34" width="8" height="8" rx="2" fill="#F3F6FA" />
+</svg>

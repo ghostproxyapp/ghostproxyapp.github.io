@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GhostProxy — Isolated Proxy Browser for Android and Windows</title>
+  <meta name="description" content="Download GhostProxy for Android (64-bit and 32-bit) and Windows. Each browser profile runs its own proxy tunnel, GPS pin, timezone, and hardware identity.">
+  <meta property="og:title" content="GhostProxy — Isolated Proxy Browser for Android and Windows">
+  <meta property="og:description" content="Download GhostProxy for Android (64-bit and 32-bit) and Windows. Each browser profile runs its own proxy tunnel, GPS pin, timezone, and hardware identity.">
+  <meta property="og:image" content="assets/og-card.png">
+  <meta name="theme-color" content="#0B4F8A">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/radio-canada-big.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="#top" aria-current="page">
+        <img class="brand-mark" src="assets/favicon.svg" alt="" width="32" height="32">
+        <span>GhostProxy</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#downloads">Downloads</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#functions">Functions</a>
+        <a href="#who-uses-it">Who uses it</a>
+        <a href="#walkthrough">Walkthrough</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="band band-hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1>A proxy browser that keeps every profile separate</h1>
+          <p class="lead">
+            Run isolated browser sessions over HTTP or SOCKS5 proxies with matching timezone, WebRTC policy, device fingerprint, and GPS coordinates. Available for Android and Windows, with <span class="ink-stamp">one device per access code</span> locked to your email for same-device recovery.
+          </p>
+          <p class="hero-meta">
+            Current builds: Android 64-bit (<span class="mono">195.9 MB</span>), Android 32-bit (<span class="mono">190.9 MB</span>), and Windows Desktop (<span class="mono">75.1 MB</span>).
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#downloads">Choose a download</a>
+            <a class="btn btn-secondary" href="#how-it-works">Read how it works</a>
+          </div>
+        </div>
+
+        <figure class="diagram-frame">
+          <div class="diagram-wrap">
+            <svg viewBox="0 0 520 340" role="img" aria-label="Architecture showing a browser profile routed through LocalProxyBridge with GeoIP timezone and Virtual Location pin alignment">
+              <rect x="8" y="8" width="504" height="324" rx="12" fill="#F3F6FA" stroke="#CBD5E1" stroke-width="1.5" />
+              <rect x="24" y="40" width="154" height="116" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5" />
+              <text x="38" y="72" font-family="Radio Canada Big, sans-serif" font-size="16" font-weight="700" fill="#111827">Profile storage</text>
+              <text x="38" y="98" font-family="Radio Canada Big, sans-serif" font-size="13" fill="#475569">Own cookies and</text>
+              <text x="38" y="116" font-family="Radio Canada Big, sans-serif" font-size="13" fill="#475569">hardware identity</text>
+              <rect x="38" y="130" width="96" height="14" rx="3" fill="#D6EAF8" />
+
+              <rect x="24" y="186" width="154" height="114" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5" />
+              <text x="38" y="218" font-family="Radio Canada Big, sans-serif" font-size="16" font-weight="700" fill="#111827">Virtual GPS pin</text>
+              <text x="38" y="242" font-family="Radio Canada Big, sans-serif" font-size="13" fill="#475569">ZIP, street, or</text>
+              <text x="38" y="260" font-family="Radio Canada Big, sans-serif" font-size="13" fill="#475569">latitude / longitude</text>
+              <text x="38" y="282" font-family="IBM Plex Mono, monospace" font-size="11" fill="#0B4F8A">40.7506, -73.9971</text>
+
+              <path d="M178 98 L216 156" fill="none" stroke="#64748B" stroke-width="2" />
+              <path d="M178 242 L216 184" fill="none" stroke="#64748B" stroke-width="2" />
+
+              <rect x="216" y="112" width="144" height="116" rx="8" fill="#0F172A" />
+              <text x="232" y="146" font-family="Radio Canada Big, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">LocalProxyBridge</text>
+              <text x="232" y="170" font-family="Radio Canada Big, sans-serif" font-size="13" fill="#CBD5E1">HTTP / SOCKS5 auth</text>
+              <text x="232" y="190" font-family="Radio Canada Big, sans-serif" font-size="13" fill="#CBD5E1">GeoIP + IP Guard</text>
+              <text x="232" y="212" font-family="IBM Plex Mono, monospace" font-size="12" fill="#D6EAF8">127.0.0.1 tunnel</text>
+
+              <path d="M360 170 L396 170" fill="none" stroke="#0B4F8A" stroke-width="2.5" />
+              <polygon points="396,164 408,170 396,176" fill="#0B4F8A" />
+
+              <rect x="408" y="112" width="88" height="116" rx="8" fill="#0B4F8A" />
+              <text x="422" y="152" font-family="Radio Canada Big, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">Exit IP</text>
+              <text x="422" y="176" font-family="Radio Canada Big, sans-serif" font-size="13" fill="#D6EAF8">Synced</text>
+              <text x="422" y="196" font-family="Radio Canada Big, sans-serif" font-size="13" fill="#D6EAF8">timezone</text>
+            </svg>
+          </div>
+          <figcaption class="diagram-caption">
+            Every tab inside a profile sends traffic through its own local bridge and checks exit GeoIP before opening pages.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="downloads" class="band band-surface">
+      <div class="container">
+        <div class="section-head">
+          <h2>Download the right build for your device</h2>
+          <p class="lead">
+            Pick your phone or computer below to highlight the matching installer, verify its SHA-256 checksum, and check install notes.
+          </p>
+        </div>
+
+        <div class="picker-panel">
+          <div class="field-group">
+            <label for="deviceSelect">Which device are you installing on?</label>
+            <select id="deviceSelect" class="field-select">
+              <option value="arm64">Modern Android phone (Redmi, Samsung, Pixel 2020+, 64-bit)</option>
+              <option value="arm32">Older or 32-bit Android phone (armeabi-v7a)</option>
+              <option value="win64">Windows 10 or 11 computer (64-bit EXE)</option>
+            </select>
+          </div>
+
+          <div class="picker-result" aria-live="polite">
+            <div class="picker-meta">
+              <span class="picker-title" id="pickedTitle">Android 64-bit (arm64-v8a): GhostProxy-Fenix-arm64.apk (195.9 MB)</span>
+              <span class="picker-note" id="pickedNote">Recommended for most Android 9+ phones (Redmi, Samsung, Pixel). Uninstall older debug builds once before installing.</span>
+            </div>
+            <a id="pickedDownload" class="btn btn-primary" href="https://github.com/legendarykazz/ghostproxy-downloads/releases/download/v1.0.2651/GhostProxy-Fenix-arm64.apk" download>Download GhostProxy-Fenix-arm64.apk</a>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>Platform</th>
+                <th>File</th>
+                <th>Size</th>
+                <th>SHA-256 checksum</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong>Android 64-bit</strong><br>
+                  <span>Android 9+ (<span class="mono">arm64-v8a</span>)</span>
+                </td>
+                <td class="mono">GhostProxy-Fenix-arm64.apk</td>
+                <td class="mono">195.9 MB</td>
+                <td class="hash-cell">2D453CD3E6C9AE1EFE7C30735DC6F21599D9B1E708BAE97EE78811FB1EBE379D</td>
+                <td>
+                  <div class="table-actions">
+                    <a class="btn-table btn-table-primary" data-build-link="arm64" href="https://github.com/legendarykazz/ghostproxy-downloads/releases/download/v1.0.2651/GhostProxy-Fenix-arm64.apk" download>Download APK</a>
+                    <button type="button" class="btn-table" data-copy-sha="arm64">Copy hash</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Android 32-bit</strong><br>
+                  <span>Android 9+ (<span class="mono">armeabi-v7a</span>)</span>
+                </td>
+                <td class="mono">GhostProxy-Fenix-arm.apk</td>
+                <td class="mono">190.9 MB</td>
+                <td class="hash-cell">50F962DC2CCE04B31A4BD63BC6590A090C8E130C6C157F5CACDD65D87381905F</td>
+                <td>
+                  <div class="table-actions">
+                    <a class="btn-table btn-table-primary" data-build-link="arm32" href="https://github.com/legendarykazz/ghostproxy-downloads/releases/download/v1.0.2651/GhostProxy-Fenix-arm.apk" download>Download APK</a>
+                    <button type="button" class="btn-table" data-copy-sha="arm32">Copy hash</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Windows Desktop</strong><br>
+                  <span>Windows 10 / 11 (64-bit)</span>
+                </td>
+                <td class="mono">GhostProxy.exe</td>
+                <td class="mono">75.1 MB</td>
+                <td class="hash-cell">75C1AF0BB35E5C6FBE8458A0C3EACB3ABBB7FF94EA5D1E16E70BAB1CFA9355C7</td>
+                <td>
+                  <div class="table-actions">
+                    <a class="btn-table btn-table-primary" data-build-link="win64" href="https://github.com/legendarykazz/ghostproxy-downloads/releases/download/v1.0.2651/GhostProxy.exe" download>Download EXE</a>
+                    <button type="button" class="btn-table" data-copy-sha="win64">Copy hash</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="copyFeedback" class="status-feedback" aria-live="polite"></div>
+
+        <div class="install-grid" aria-label="Installation sequence">
+          <div class="step-card">
+            <span class="step-num">Step 1</span>
+            <h3>Remove old test builds</h3>
+            <p>If an older debug-signed APK is installed on your phone, uninstall it once so the release signature installs cleanly.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">Step 2</span>
+            <h3>Allow APK install</h3>
+            <p>Open the downloaded APK and grant “Install unknown apps” permission for your file manager or browser.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">Step 3</span>
+            <h3>Enter code and email</h3>
+            <p>Claim a single-user code with your email to anchor it to your phone or PC. Future reinstalls on that same device recover by email.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">Step 4</span>
+            <h3>Disable MIUI throttling</h3>
+            <p>On Redmi phones, open App info and set Battery saver to “No restrictions” so the local proxy tunnel stays alive between apps.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="band band-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>How GhostProxy works under the hood</h2>
+          <p class="lead">
+            Browser extensions only change JavaScript after a page loads. GhostProxy modifies network routing, browser preferences, and C++ rendering hooks before the first request leaves your device.
+          </p>
+        </div>
+
+        <div class="how-layout">
+          <div class="mechanism-list">
+            <article class="mechanism-item">
+              <h3>Local loopback proxy bridge</h3>
+              <p>
+                Paste HTTP or SOCKS5 credentials once (<span class="mono">host:port:user:pass</span>). GhostProxy starts a dedicated local tunnel on <span class="mono">127.0.0.1</span> and injects proxy authentication automatically, so web pages never interrupt you with browser username dialogs.
+              </p>
+            </article>
+            <article class="mechanism-item">
+              <h3>Live GeoIP verification and IP Guard</h3>
+              <p>
+                Before a session launches, “Test &amp; Sync GeoIP” checks the proxy’s live exit IP, country, city, and timezone. If a proxy is dead or leaks local traffic on startup, IP Guard holds the launch instead of exposing your real connection.
+              </p>
+            </article>
+            <article class="mechanism-item">
+              <h3>Engine-level fingerprint controls</h3>
+              <p>
+                Engine-level hooks compiled into <span class="mono">libxul.so</span> align WebRTC ICE policy, canvas and audio noise seeds, client rects, timezone, navigator platform, and <span class="mono">Intl</span> formatting on Android. On Windows, profiles run in Camoufox or Chromium with CDP geolocation and timezone injection.
+              </p>
+            </article>
+          </div>
+
+          <aside class="recovery-panel" aria-label="Single-device licensing and recovery">
+            <h3>One device per code, recoverable by email</h3>
+            <p>
+              Standard access codes lock permanently to both your email address and your physical hardware anchor (<span class="mono">Widevine</span> hardware ID on Android, stable machine ID on Windows).
+            </p>
+            <div class="recovery-rule">
+              <strong>Reinstalled on the same phone or PC</strong>
+              <span>Tap “Recover Code by Email” and enter your linked email. Your active days and expiry are restored automatically.</span>
+            </div>
+            <div class="recovery-rule">
+              <strong>Shared on a second phone or PC</strong>
+              <span>Recovery checks the physical device ID on Supabase. Entering the same email on another device is blocked.</span>
+            </div>
+            <div class="recovery-rule">
+              <strong>All browsing stays on your device</strong>
+              <span>Supabase only verifies access at sign-in and periodic checks. Pages, proxies, and survey traffic never pass through our servers.</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="functions" class="band band-surface">
+      <div class="container">
+        <div class="section-head">
+          <h2>Every function built into the app</h2>
+          <p class="lead">
+            Controls are grouped around what you set before launching a profile and how the browser behaves while you work.
+          </p>
+        </div>
+
+        <div class="functions-grid">
+          <article class="fn-spotlight">
+            <div class="fn-spotlight-body">
+              <h3>Virtual Location map pin and ZIP search</h3>
+              <p>
+                Use the IP’s automatic coordinates, or open the optional Virtual Location picker to search a street address, city, or postal code, enter raw coordinates, or zoom directly into the street map and tap to drop a pin.
+              </p>
+              <p>
+                Map zoom scales already-loaded parent tiles while fetching new zoom levels in parallel, and “Auto-match Timezone to Pin” syncs browser clock and locale so Google Maps and location-aware sites agree with the pin.
+              </p>
+            </div>
+            <div class="fn-map-preview">
+              <svg viewBox="0 0 440 210" role="img" aria-label="Street grid illustration with a single pinned location marker">
+                <rect x="0" y="0" width="440" height="210" fill="#E5ECF4" />
+                <g stroke="#CBD5E1" stroke-width="2">
+                  <line x1="70" y1="0" x2="70" y2="210" />
+                  <line x1="150" y1="0" x2="150" y2="210" />
+                  <line x1="230" y1="0" x2="230" y2="210" />
+                  <line x1="310" y1="0" x2="310" y2="210" />
+                  <line x1="390" y1="0" x2="390" y2="210" />
+                  <line x1="0" y1="45" x2="440" y2="45" />
+                  <line x1="0" y1="105" x2="440" y2="105" />
+                  <line x1="0" y1="165" x2="440" y2="165" />
+                </g>
+                <line x1="0" y1="105" x2="440" y2="105" stroke="#64748B" stroke-width="3" />
+                <line x1="230" y1="0" x2="230" y2="210" stroke="#64748B" stroke-width="3" />
+                <circle cx="230" cy="105" r="22" fill="#D6EAF8" />
+                <circle cx="230" cy="105" r="9" fill="#0B4F8A" stroke="#FFFFFF" stroke-width="3" />
+                <rect x="248" y="64" width="166" height="30" rx="6" fill="#FFFFFF" stroke="#CBD5E1" />
+                <text x="260" y="83" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#111827">40.75065, -73.99712</text>
+              </svg>
+            </div>
+          </article>
+
+          <div class="fn-stack">
+            <article class="fn-card">
+              <h3>DeviceCorpus and Fingerprint Audit</h3>
+              <p>
+                Assign realistic phone or desktop profiles per slot. Before launch, the built-in audit verifies OS, platform string, screen size, touch support, language, and timezone consistency.
+              </p>
+            </article>
+            <article class="fn-card">
+              <h3>In-browser links without app-switch popups</h3>
+              <p>
+                Links, authentication flows, and <span class="mono">window.open</span> redirects open straight inside GhostProxy tabs instead of triggering “Open in another app?” or “Allow redirect?” prompts that would leak traffic outside the proxy.
+              </p>
+            </article>
+            <article class="fn-card">
+              <h3>Single vs multi-profile operation</h3>
+              <p>
+                On Android, one profile runs at a time and switching restarts GeckoView with isolated storage. On Windows PC, you can launch two or more profiles side by side with different proxies and different Virtual Locations.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="who-uses-it" class="band band-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Who GhostProxy is built for</h2>
+          <p class="lead">
+            Designed for operators who need repeatable proxy sessions without cross-tab leakage or configuration drift.
+          </p>
+        </div>
+
+        <div class="audience-grid">
+          <article class="audience-card">
+            <h3>Survey and market-research workers</h3>
+            <p>
+              Keep survey accounts isolated per profile with matching IP timezone, stable canvas noise, and in-browser router redirects that work cleanly on platforms such as PureSpectrum and AttaPoll.
+            </p>
+          </article>
+          <article class="audience-card">
+            <h3>QA and geo-localization testers</h3>
+            <p>
+              Verify regional checkouts, Google Maps placement, local store availability, and language rendering from a chosen ZIP code or street address without traveling or resetting a personal phone.
+            </p>
+          </article>
+          <article class="audience-card">
+            <h3>Ad and regional compliance analysts</h3>
+            <p>
+              Check how landing pages, search results, and partner funnels render under residential or mobile exit IPs with consistent WebRTC and device headers.
+            </p>
+          </article>
+          <article class="audience-card">
+            <h3>Solo operators and licensed teams</h3>
+            <p>
+              Issue one-user codes locked to a buyer’s device and email, or manage multi-device accounts with configurable limits and durations from Supabase.
+            </p>
+          </article>
+        </div>
+
+        <div class="platform-compare table-scroll">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th>Android (arm64 and arm32)</th>
+                <th>Windows Desktop (EXE)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Engine</td>
+                <td>Custom GeckoView (<span class="mono">libxul.so</span> hooks)</td>
+                <td>Camoufox and Chrome / Edge (CDP)</td>
+              </tr>
+              <tr>
+                <td>Simultaneous profiles</td>
+                <td>1 active profile at a time per app install</td>
+                <td>Multiple profile windows side by side</td>
+              </tr>
+              <tr>
+                <td>Virtual Location pin</td>
+                <td>Address/ZIP search, Lat/Lon, parallel map zoom</td>
+                <td>Address/ZIP search, Lat/Lon, pooled map zoom</td>
+              </tr>
+              <tr>
+                <td>Code and email recovery</td>
+                <td>Widevine hardware ID anchor</td>
+                <td>Windows device hardware anchor</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="walkthrough" class="band band-ink">
+      <div class="container">
+        <div class="section-head">
+          <h2>Walkthrough video and checksum verification</h2>
+          <p class="lead">
+            Watch the 40-second mobile setup guide (<span class="mono">GhostProxy-Walkthrough.mp4</span>, <span class="mono">1.1 MB</span>) covering installation, access code activation, proxy entry, virtual GPS pinning, and in-browser link opening.
+          </p>
+        </div>
+
+        <div class="host-box">
+          <h3>Setup guide &amp; file integrity</h3>
+          <p>
+            Download the quick walkthrough video or verify any installer's <span class="mono">SHA-256</span> hash before installing on your device:
+          </p>
+          <p>
+            <a class="btn btn-primary" href="https://github.com/legendarykazz/ghostproxy-downloads/releases/download/v1.0.2651/GhostProxy-Walkthrough.mp4" download>Download Walkthrough Video (1.1 MB MP4)</a>
+          </p>
+          <pre class="code-block">certutil -hashfile GhostProxy-Fenix-arm64.apk SHA256
+# Expected: 2D453CD3E6C9AE1EFE7C30735DC6F21599D9B1E708BAE97EE78811FB1EBE379D
+
+certutil -hashfile GhostProxy.exe SHA256
+# Expected: 75C1AF0BB35E5C6FBE8458A0C3EACB3ABBB7FF94EA5D1E16E70BAB1CFA9355C7</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>GhostProxy</strong>
+        <span>Isolated proxy browsing for Android and Windows.</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="#downloads">Downloads</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#functions">Functions</a>
+        <a href="#who-uses-it">Who uses it</a>
+        <a href="#walkthrough">Walkthrough</a>
+        <a href="404.html">Checksums &amp; Help</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
