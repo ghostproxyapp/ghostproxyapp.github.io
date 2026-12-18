@@ -403,17 +403,21 @@ document.addEventListener("DOMContentLoaded", () => {
     if (payExactValue) payExactValue.textContent = `${order.exactUsdt} USDT`;
   }
 
-  function populateDoneUi(code, days) {
+  function populateDoneUi(code, days, emailSent) {
     if (issuedCodeEl) issuedCodeEl.textContent = code;
     if (doneDaysTag) doneDaysTag.textContent = `${days || 30} days`;
-    if (codeCopyFeedback) codeCopyFeedback.textContent = "";
+    if (codeCopyFeedback) {
+      codeCopyFeedback.textContent = emailSent
+        ? "Backup receipt emailed to your checkout address."
+        : "";
+    }
   }
 
   // Restore unfinished order or paid code if buyer refreshes/reopens tab
   const savedDraft = loadDraft();
   if (savedDraft) {
     if (savedDraft.status === "paid" && savedDraft.code) {
-      populateDoneUi(savedDraft.code, savedDraft.durationDays);
+      populateDoneUi(savedDraft.code, savedDraft.durationDays, savedDraft.emailSent);
       showCheckoutStep("done");
     } else if (savedDraft.orderRef && savedDraft.expiresAt && Date.parse(savedDraft.expiresAt) > Date.now()) {
       setPlan(savedDraft.planId || "30d");
@@ -548,8 +552,8 @@ document.addEventListener("DOMContentLoaded", () => {
           txId: txVal,
         });
         if (res.status === "paid" && res.code) {
-          populateDoneUi(res.code, res.durationDays);
-          saveDraft({ status: "paid", code: res.code, durationDays: res.durationDays, orderRef: res.orderRef || currentOrder.orderRef });
+          populateDoneUi(res.code, res.durationDays, !!res.emailSent);
+          saveDraft({ status: "paid", code: res.code, durationDays: res.durationDays, orderRef: res.orderRef || currentOrder.orderRef, emailSent: !!res.emailSent });
           showCheckoutStep("done");
         } else {
           if (verifyFeedback) {
@@ -619,8 +623,8 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         const res = await postCheckout({ action: "recover", email: em, txId: tx });
         if (res.status === "paid" && res.code) {
-          populateDoneUi(res.code, res.durationDays);
-          saveDraft({ status: "paid", code: res.code, durationDays: res.durationDays, orderRef: res.orderRef });
+          populateDoneUi(res.code, res.durationDays, !!res.emailSent);
+          saveDraft({ status: "paid", code: res.code, durationDays: res.durationDays, orderRef: res.orderRef, emailSent: !!res.emailSent });
           showCheckoutStep("done");
         } else {
           if (recoverFeedback) recoverFeedback.textContent = res.message || "No matching paid order found yet.";
