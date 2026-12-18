@@ -1,84 +1,323 @@
-// Public GitHub Releases base URL for large binary assets.
-const RELEASES_BASE_URL = "https://github.com/legendarykazz/ghostproxy-downloads/releases/download/v1.0.2651";
+const RELEASES_BASE_URL = "https://github.com/ghostproxyapp/ghostproxyapp.github.io/releases/download/v1.0.2651";
 
 const BUILDS = {
   arm64: {
-    title: "Android 64-bit (arm64-v8a)",
+    title: "Android 64-bit: GhostProxy-Fenix-arm64.apk (195.9 MB)",
     file: "GhostProxy-Fenix-arm64.apk",
-    size: "195.9 MB",
+    buttonText: "Download APK",
     sha256: "2D453CD3E6C9AE1EFE7C30735DC6F21599D9B1E708BAE97EE78811FB1EBE379D",
-    note: "Recommended for most Android 9+ phones (Redmi, Samsung, Pixel). Uninstall older debug builds once before installing."
+    note: "Recommended for Redmi, Samsung, Pixel, and most Android 9+ phones."
   },
   arm32: {
-    title: "Android 32-bit (armeabi-v7a)",
+    title: "Android 32-bit: GhostProxy-Fenix-arm.apk (190.9 MB)",
     file: "GhostProxy-Fenix-arm.apk",
-    size: "190.9 MB",
+    buttonText: "Download APK",
     sha256: "50F962DC2CCE04B31A4BD63BC6590A090C8E130C6C157F5CACDD65D87381905F",
-    note: "For 32-bit Android 9+ phones or budget devices. Includes the same email recovery, map zoom, and in-browser link updates."
+    note: "For 32-bit Android 9+ devices or older budget phones."
   },
   win64: {
-    title: "Windows Desktop (64-bit)",
+    title: "Windows Desktop: GhostProxy.exe (75.1 MB)",
     file: "GhostProxy.exe",
-    size: "75.1 MB",
+    buttonText: "Download EXE",
     sha256: "75C1AF0BB35E5C6FBE8458A0C3EACB3ABBB7FF94EA5D1E16E70BAB1CFA9355C7",
-    note: "Runs Camoufox and Chromium profiles side by side in separate windows on Windows 10 and 11."
+    note: "Run multiple isolated browser windows side by side on Windows 10 and 11."
   }
 };
 
-function buildDownloadHref(file) {
-  return RELEASES_BASE_URL ? `${RELEASES_BASE_URL.replace(/\/$/, "")}/${file}` : file;
+const HERO_PROFILES = [
+  {
+    url: "cringleford.uk",
+    badge: "SOCKS5 Active",
+    tz: "Europe/London",
+    gps: "52.6071, 1.2423",
+    fp: "Native Mobile",
+    foot: "Storage, cookies, and proxy stay inside this profile only."
+  },
+  {
+    url: "newyork.us",
+    badge: "GPS Pinned",
+    tz: "America/New_York",
+    gps: "40.7506, -73.9971",
+    fp: "Native Mobile",
+    foot: "Virtual GPS pin and browser clock automatically match ZIP 10001."
+  },
+  {
+    url: "frankfurt.de",
+    badge: "Desktop Active",
+    tz: "Europe/Berlin",
+    gps: "50.1109, 8.6821",
+    fp: "Windows 11",
+    foot: "Multiple desktop profiles run side by side without sharing data."
+  }
+];
+
+const FEATURE_TABS = {
+  proxy: {
+    points: [
+      {
+        title: "HTTP and SOCKS5 support",
+        body: "Paste host:port:user:pass once without browser login popups interrupting pages."
+      },
+      {
+        title: "Pre-launch IP verification",
+        body: "Checks the exit IP and pauses startup if a proxy drops instead of exposing your real connection."
+      },
+      {
+        title: "In-browser link handling",
+        body: "Web redirects stay inside your active profile tab rather than jumping out to external apps."
+      }
+    ],
+    vTitle: "Connection check",
+    vTag: "Exit verified",
+    vRows: [
+      ["Proxy tunnel", "SOCKS5 (Authenticated)"],
+      ["Detected city", "London, United Kingdom"],
+      ["Timezone sync", "Europe/London"]
+    ],
+    vFoot: "Pages stay aligned with your proxy’s location and local time."
+  },
+  gps: {
+    points: [
+      {
+        title: "Address and postal search",
+        body: "Search any street address or ZIP code, or enter exact latitude and longitude coordinates."
+      },
+      {
+        title: "Interactive street map",
+        body: "Zoom straight into the street view and tap anywhere to drop a steady GPS pin."
+      },
+      {
+        title: "Auto-matched timezone",
+        body: "Sync browser clock and language to match your chosen pin when working across regions."
+      }
+    ],
+    vTitle: "Virtual GPS pin",
+    vTag: "ZIP 10001",
+    vRows: [
+      ["Street pin", "40.75065, -73.99712"],
+      ["Map clock", "America/New_York"],
+      ["Browser location", "Matches pin cleanly"]
+    ],
+    vFoot: "Optional per profile — leave automatic or override with an exact spot."
+  },
+  profiles: {
+    points: [
+      {
+        title: "Clean device profiles",
+        body: "Each slot carries its own cookies, cache, screen metrics, and native browser signals."
+      },
+      {
+        title: "One device per code",
+        body: "Standard codes lock to one device and recover cleanly by email after an app reinstall."
+      },
+      {
+        title: "All traffic stays on your device",
+        body: "Proxies and web pages connect directly from your device without touching central servers."
+      }
+    ],
+    vTitle: "Profile storage",
+    vTag: "Isolated",
+    vRows: [
+      ["Profile 1", "Saved logins & UK proxy"],
+      ["Profile 2", "Saved logins & US proxy"],
+      ["Email recovery", "Linked to this device"]
+    ],
+    vFoot: "Switching profiles keeps accounts separated from one session to the next."
+  }
+};
+
+function releaseUrl(file) {
+  return `${RELEASES_BASE_URL}/${file}`;
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  const selectEl = document.getElementById("deviceSelect");
-  const titleEl = document.getElementById("pickedTitle");
-  const noteEl = document.getElementById("pickedNote");
-  const dlLinkEl = document.getElementById("pickedDownload");
-  const feedbackEl = document.getElementById("copyFeedback");
+  const header = document.getElementById("siteHeader");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  document.querySelectorAll("[data-build-link]").forEach((anchor) => {
-    const key = anchor.getAttribute("data-build-link");
-    const spec = BUILDS[key];
-    if (spec) {
-      anchor.setAttribute("href", buildDownloadHref(spec.file));
-      anchor.setAttribute("download", spec.file);
+  if (header) {
+    const syncHeader = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
+    window.addEventListener("scroll", syncHeader, { passive: true });
+    syncHeader();
+  }
+
+  // Hero animated profile switcher
+  const heroBtns = Array.from(document.querySelectorAll("[data-hero-index]"));
+  const heroCard = document.getElementById("heroCard");
+  const heroStage = document.getElementById("heroStage");
+  const heroUrl = document.getElementById("heroUrl");
+  const heroBadge = document.getElementById("heroBadge");
+  const heroTz = document.getElementById("heroTz");
+  const heroGps = document.getElementById("heroGps");
+  const heroFp = document.getElementById("heroFp");
+  const heroFoot = document.getElementById("heroFoot");
+  let heroIdx = 0;
+  let heroTimer = null;
+
+  function showHeroProfile(index, immediate = false) {
+    const data = HERO_PROFILES[index];
+    if (!data || !heroCard) return;
+    heroIdx = index;
+    heroBtns.forEach((b, i) => {
+      const active = i === index;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+      const st = b.querySelector(".rail-state");
+      if (st) st.textContent = active ? "Active" : "Ready";
+    });
+
+    const applyData = () => {
+      if (heroUrl) heroUrl.textContent = data.url;
+      if (heroBadge) heroBadge.textContent = data.badge;
+      if (heroTz) heroTz.textContent = data.tz;
+      if (heroGps) heroGps.textContent = data.gps;
+      if (heroFp) heroFp.textContent = data.fp;
+      if (heroFoot) heroFoot.textContent = data.foot;
+    };
+
+    if (immediate || reducedMotion) {
+      applyData();
+      return;
     }
+
+    heroCard.classList.add("is-switching");
+    window.setTimeout(() => {
+      applyData();
+      heroCard.classList.remove("is-switching");
+    }, 180);
+  }
+
+  function startHeroCycle() {
+    if (reducedMotion || heroTimer) return;
+    heroTimer = window.setInterval(() => {
+      showHeroProfile((heroIdx + 1) % HERO_PROFILES.length);
+    }, 3600);
+  }
+
+  function stopHeroCycle() {
+    if (heroTimer) {
+      window.clearInterval(heroTimer);
+      heroTimer = null;
+    }
+  }
+
+  heroBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      stopHeroCycle();
+      const idx = Number(btn.getAttribute("data-hero-index")) || 0;
+      showHeroProfile(idx);
+    });
   });
 
-  function updatePicker() {
-    if (!selectEl || !titleEl || !noteEl || !dlLinkEl) return;
-    const spec = BUILDS[selectEl.value] || BUILDS.arm64;
-    titleEl.textContent = `${spec.title}: ${spec.file} (${spec.size})`;
-    noteEl.textContent = spec.note;
-    dlLinkEl.setAttribute("href", buildDownloadHref(spec.file));
-    dlLinkEl.setAttribute("download", spec.file);
-    dlLinkEl.textContent = `Download ${spec.file}`;
+  if (heroStage) {
+    heroStage.addEventListener("mouseenter", stopHeroCycle);
+    heroStage.addEventListener("mouseleave", startHeroCycle);
+  }
+  startHeroCycle();
+
+  // Download platform tabs
+  const buildTabs = Array.from(document.querySelectorAll("[data-build-tab]"));
+  const pickerResult = document.getElementById("pickerResult");
+  const pickedTitle = document.getElementById("pickedTitle");
+  const pickedNote = document.getElementById("pickedNote");
+  const pickedDownload = document.getElementById("pickedDownload");
+  const pickedCopyHash = document.getElementById("pickedCopyHash");
+  const copyFeedback = document.getElementById("copyFeedback");
+  let activeBuildKey = "arm64";
+
+  function selectBuild(key) {
+    const spec = BUILDS[key] || BUILDS.arm64;
+    activeBuildKey = key;
+    buildTabs.forEach((t) => t.setAttribute("aria-selected", t.getAttribute("data-build-tab") === key ? "true" : "false"));
+
+    const applyBuild = () => {
+      if (pickedTitle) pickedTitle.textContent = spec.title;
+      if (pickedNote) pickedNote.textContent = spec.note;
+      if (pickedDownload) {
+        pickedDownload.setAttribute("href", releaseUrl(spec.file));
+        pickedDownload.setAttribute("download", spec.file);
+        pickedDownload.textContent = spec.buttonText;
+      }
+      if (copyFeedback) copyFeedback.textContent = "";
+    };
+
+    if (reducedMotion || !pickerResult) {
+      applyBuild();
+      return;
+    }
+    pickerResult.classList.add("is-switching");
+    window.setTimeout(() => {
+      applyBuild();
+      pickerResult.classList.remove("is-switching");
+    }, 140);
   }
 
-  if (selectEl) {
-    selectEl.addEventListener("change", updatePicker);
-    updatePicker();
-  }
+  buildTabs.forEach((tab) => {
+    tab.addEventListener("click", () => selectBuild(tab.getAttribute("data-build-tab")));
+  });
 
-  document.querySelectorAll("[data-copy-sha]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const key = btn.getAttribute("data-copy-sha");
-      const spec = BUILDS[key];
-      if (!spec || !feedbackEl) return;
-      const original = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = "Copying…";
+  if (pickedCopyHash) {
+    pickedCopyHash.addEventListener("click", async () => {
+      const spec = BUILDS[activeBuildKey];
+      if (!spec || !copyFeedback) return;
+      const orig = pickedCopyHash.textContent;
+      pickedCopyHash.disabled = true;
+      pickedCopyHash.textContent = "Copying…";
       try {
         await navigator.clipboard.writeText(spec.sha256);
-        feedbackEl.classList.remove("is-error");
-        feedbackEl.textContent = `Copied SHA-256 for ${spec.file}: ${spec.sha256}`;
+        copyFeedback.classList.remove("is-error");
+        copyFeedback.textContent = `Copied SHA-256: ${spec.sha256}`;
       } catch (_) {
-        feedbackEl.classList.add("is-error");
-        feedbackEl.textContent = `Clipboard unavailable here. SHA-256 for ${spec.file}: ${spec.sha256}`;
+        copyFeedback.classList.add("is-error");
+        copyFeedback.textContent = `SHA-256: ${spec.sha256}`;
       } finally {
-        btn.disabled = false;
-        btn.textContent = original;
+        pickedCopyHash.disabled = false;
+        pickedCopyHash.textContent = orig;
       }
     });
+  }
+
+  // Feature tabs
+  const featureTabs = Array.from(document.querySelectorAll("[data-feature-tab]"));
+  const featureStage = document.getElementById("featureStage");
+  const featurePoints = document.getElementById("featurePoints");
+  const fvTitle = document.getElementById("fvTitle");
+  const fvTag = document.getElementById("fvTag");
+  const fvRows = document.getElementById("fvRows");
+  const fvFoot = document.getElementById("fvFoot");
+
+  function selectFeature(key) {
+    const spec = FEATURE_TABS[key];
+    if (!spec) return;
+    featureTabs.forEach((t) => t.setAttribute("aria-selected", t.getAttribute("data-feature-tab") === key ? "true" : "false"));
+
+    const applyFeature = () => {
+      if (featurePoints) {
+        featurePoints.innerHTML = spec.points
+          .map((p) => `<article class="feature-point"><h3>${p.title}</h3><p>${p.body}</p></article>`)
+          .join("");
+      }
+      if (fvTitle) fvTitle.textContent = spec.vTitle;
+      if (fvTag) fvTag.textContent = spec.vTag;
+      if (fvRows) {
+        fvRows.innerHTML = spec.vRows
+          .map(([k, v]) => `<div class="session-row"><span class="session-k">${k}</span><span class="session-v">${v}</span></div>`)
+          .join("");
+      }
+      if (fvFoot) fvFoot.textContent = spec.vFoot;
+    };
+
+    if (reducedMotion || !featureStage) {
+      applyFeature();
+      return;
+    }
+    featureStage.classList.add("is-switching");
+    window.setTimeout(() => {
+      applyFeature();
+      featureStage.classList.remove("is-switching");
+    }, 170);
+  }
+
+  featureTabs.forEach((tab) => {
+    tab.addEventListener("click", () => selectFeature(tab.getAttribute("data-feature-tab")));
   });
 });
