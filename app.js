@@ -471,6 +471,15 @@ document.addEventListener("DOMContentLoaded", () => {
   if (verifyBtn) {
     verifyBtn.addEventListener("click", async () => {
       if (!currentOrder?.orderRef) return;
+      const txVal = (txInput?.value || "").trim();
+      if (txVal.length < 4) {
+        if (verifyFeedback) {
+          verifyFeedback.classList.remove("is-ok");
+          verifyFeedback.textContent = "Paste your Bybit Transfer ID (TxID) from Assets -> History -> Details.";
+        }
+        txInput?.focus();
+        return;
+      }
       const orig = verifyBtn.textContent;
       verifyBtn.disabled = true;
       verifyBtn.textContent = "Checking Bybit…";
@@ -482,7 +491,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const res = await postCheckout({
           action: "verify",
           orderRef: currentOrder.orderRef,
-          txId: (txInput?.value || "").trim(),
+          txId: txVal,
         });
         if (res.status === "paid" && res.code) {
           if (issuedCodeEl) issuedCodeEl.textContent = res.code;
@@ -492,7 +501,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
           if (verifyFeedback) {
             verifyFeedback.classList.remove("is-ok");
-            verifyFeedback.textContent = res.message || "Payment not seen yet — wait a moment and click Verify again.";
+            verifyFeedback.textContent = res.message || "Transfer ID not seen yet — wait a few seconds and click Verify again.";
           }
         }
       } catch (err) {

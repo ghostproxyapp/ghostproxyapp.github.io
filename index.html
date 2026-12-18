@@ -292,9 +292,9 @@
             <div id="checkoutStepPay" hidden>
               <div class="visual-head">
                 <span class="visual-title" id="payOrderLabel">Order ORD-000000</span>
-                <span class="visual-tag" id="payTimerTag">25m window</span>
+                <span class="visual-tag" id="payTimerTag">60m window</span>
               </div>
-              <p class="checkout-hint">Open Bybit, go to <strong>Assets &rarr; Withdraw / Internal Transfer &rarr; Bybit UID</strong>, and send the exact USDT amount below.</p>
+              <p class="checkout-hint">Open Bybit, go to <strong>Assets &rarr; Withdraw / Internal Transfer &rarr; Bybit UID</strong>, send the USDT amount below, then paste your Transfer ID from History.</p>
               <div class="session-rows">
                 <div class="session-row">
                   <span class="session-k">Bybit UID</span>
@@ -304,7 +304,7 @@
                   </div>
                 </div>
                 <div class="session-row">
-                  <span class="session-k">Send exact USDT</span>
+                  <span class="session-k">Send USDT</span>
                   <div class="row-copy-wrap">
                     <span class="session-v" id="payExactValue">-</span>
                     <button type="button" class="btn-inline" id="copyAmtBtn">Copy</button>
@@ -312,12 +312,12 @@
                 </div>
               </div>
               <div class="field-stack">
-                <label for="bybitTxInput">Bybit TxID (optional)</label>
-                <input id="bybitTxInput" class="text-input mono" type="text" autocomplete="off" placeholder="Optional unless amount differed">
+                <label for="bybitTxInput">Bybit Transfer ID (TxID)</label>
+                <input id="bybitTxInput" class="text-input mono" type="text" autocomplete="off" placeholder="Paste ID from Bybit History">
               </div>
               <span class="field-error" id="verifyFeedback" aria-live="polite"></span>
               <div class="checkout-actions">
-                <button type="button" class="btn btn-primary" id="verifyBybitBtn">Verify payment &amp; get code</button>
+                <button type="button" class="btn btn-primary" id="verifyBybitBtn">Verify TxID &amp; get code</button>
                 <button type="button" class="btn btn-ghost" id="resetOrderBtn">Change plan</button>
               </div>
             </div>
