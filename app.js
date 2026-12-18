@@ -472,10 +472,10 @@ document.addEventListener("DOMContentLoaded", () => {
     verifyBtn.addEventListener("click", async () => {
       if (!currentOrder?.orderRef) return;
       const txVal = (txInput?.value || "").trim();
-      if (txVal.length < 4) {
+      if (txVal.length < 6) {
         if (verifyFeedback) {
           verifyFeedback.classList.remove("is-ok");
-          verifyFeedback.textContent = "Paste your Bybit Transfer ID (TxID) from Assets -> History -> Details.";
+          verifyFeedback.textContent = "Paste your full Bybit Transfer ID (TxID) from Assets -> History -> Details.";
         }
         txInput?.focus();
         return;
