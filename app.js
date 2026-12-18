@@ -324,8 +324,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // Automated Bybit UID Checkout (Supabase Edge Function)
   const BYBIT_CHECKOUT_URL = "https://rfvuueqlrhbdjmorhjkv.supabase.co/functions/v1/bybit-checkout";
   const PLANS = {
-    "30d": { id: "30d", title: "30-Day Access ($5 USDT)", days: 30 },
-    "60d": { id: "60d", title: "60-Day Access ($9 USDT)", days: 60 },
+    "30d": { id: "30d", title: "30-Day Access ($3 USDT)", days: 30 },
+    "60d": { id: "60d", title: "60-Day Access ($5 USDT)", days: 60 },
   };
   let selectedPlanId = "30d";
   let currentOrder = null;
