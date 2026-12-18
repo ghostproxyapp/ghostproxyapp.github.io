@@ -852,6 +852,155 @@ p {
   grid-column: span 5;
 }
 
+/* Pricing & Bybit Automated Checkout */
+.pricing-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.plans-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.plan-card {
+  background-color: var(--surface-alt);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 180ms ease;
+}
+
+.plan-card.is-selected {
+  border-color: var(--text);
+  background-color: var(--surface);
+}
+
+.plan-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.plan-price {
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--text);
+}
+
+.plan-card p {
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+
+.checkout-panel {
+  background-color: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 24px;
+}
+
+.checkout-hint {
+  margin-top: 8px;
+  margin-bottom: 16px;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+
+.field-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.field-stack label {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.text-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  border: 1.5px solid var(--border-strong);
+  background-color: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+}
+
+.field-error {
+  display: block;
+  min-height: 20px;
+  margin-top: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.field-error.is-ok {
+  color: var(--ok);
+}
+
+.checkout-actions {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.row-copy-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-inline {
+  min-height: 44px;
+  min-width: 60px;
+  padding: 6px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface-alt);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-inline:hover {
+  background-color: var(--ink-sweep);
+}
+
+.code-reveal-box {
+  background-color: var(--ok-bg);
+  border-radius: var(--r-md);
+  padding: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.code-reveal-val {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ok);
+  letter-spacing: 0.04em;
+}
+
 /* Walkthrough band */
 .walkthrough-box {
   display: flex;
@@ -938,7 +1087,8 @@ p {
 @media (max-width: 960px) {
   .hero-grid,
   .feature-stage,
-  .stage-shell {
+  .stage-shell,
+  .pricing-layout {
     grid-template-columns: minmax(0, 1fr);
   }
 

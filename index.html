@@ -24,6 +24,7 @@
         <a href="#downloads">Downloads</a>
         <a href="#features">Features</a>
         <a href="#use-cases">Use cases</a>
+        <a href="#pricing">Pricing</a>
         <a href="#walkthrough">Walkthrough</a>
       </nav>
       <a class="nav-cta" href="#downloads">Download</a>
@@ -246,6 +247,101 @@
       </div>
     </section>
 
+    <section id="pricing" class="band">
+      <div class="container">
+        <div class="section-head">
+          <h2>Buy an access code with Bybit</h2>
+          <p class="lead">Send USDT internally via Bybit UID for zero network fees, then verify to receive your code immediately.</p>
+        </div>
+
+        <div class="pricing-layout">
+          <div class="plans-grid">
+            <article class="plan-card" data-plan-card="30d">
+              <div class="plan-top">
+                <h3>30-Day Access</h3>
+                <span class="plan-price"><span class="mono">$5</span> USDT</span>
+              </div>
+              <p>One device lock with email recovery on the same phone or PC for 30 days from first activation.</p>
+              <button type="button" class="btn btn-primary" data-buy-plan="30d">Buy 30-day code</button>
+            </article>
+
+            <article class="plan-card" data-plan-card="60d">
+              <div class="plan-top">
+                <h3>60-Day Access</h3>
+                <span class="plan-price"><span class="mono">$9</span> USDT</span>
+              </div>
+              <p>Two months on one device with email recovery and Android or Windows access.</p>
+              <button type="button" class="btn btn-secondary" data-buy-plan="60d">Buy 60-day code</button>
+            </article>
+          </div>
+
+          <div class="checkout-panel" id="checkoutPanel" aria-live="polite">
+            <div id="checkoutStepForm">
+              <h3 id="checkoutPlanHeading">30-Day Access ($5 USDT)</h3>
+              <p class="checkout-hint">Enter your email, then follow the Bybit transfer amount shown next.</p>
+              <div class="field-stack">
+                <label for="buyerEmail">Email address</label>
+                <input id="buyerEmail" class="text-input" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com">
+                <span class="field-error" id="emailError" aria-live="polite"></span>
+              </div>
+              <div class="checkout-actions">
+                <button type="button" class="btn btn-primary" id="startBybitOrderBtn">Get Bybit payment details</button>
+              </div>
+            </div>
+
+            <div id="checkoutStepPay" hidden>
+              <div class="visual-head">
+                <span class="visual-title" id="payOrderLabel">Order ORD-000000</span>
+                <span class="visual-tag" id="payTimerTag">25m window</span>
+              </div>
+              <p class="checkout-hint">Open Bybit, go to <strong>Assets &rarr; Withdraw / Internal Transfer &rarr; Bybit UID</strong>, and send the exact USDT amount below.</p>
+              <div class="session-rows">
+                <div class="session-row">
+                  <span class="session-k">Bybit UID</span>
+                  <div class="row-copy-wrap">
+                    <span class="session-v" id="payUidValue">-</span>
+                    <button type="button" class="btn-inline" id="copyUidBtn">Copy</button>
+                  </div>
+                </div>
+                <div class="session-row">
+                  <span class="session-k">Send exact USDT</span>
+                  <div class="row-copy-wrap">
+                    <span class="session-v" id="payExactValue">-</span>
+                    <button type="button" class="btn-inline" id="copyAmtBtn">Copy</button>
+                  </div>
+                </div>
+              </div>
+              <div class="field-stack">
+                <label for="bybitTxInput">Bybit TxID (optional)</label>
+                <input id="bybitTxInput" class="text-input mono" type="text" autocomplete="off" placeholder="Optional unless amount differed">
+              </div>
+              <span class="field-error" id="verifyFeedback" aria-live="polite"></span>
+              <div class="checkout-actions">
+                <button type="button" class="btn btn-primary" id="verifyBybitBtn">Verify payment &amp; get code</button>
+                <button type="button" class="btn btn-ghost" id="resetOrderBtn">Change plan</button>
+              </div>
+            </div>
+
+            <div id="checkoutStepDone" hidden>
+              <div class="visual-head">
+                <span class="visual-title">Payment confirmed</span>
+                <span class="visual-tag" id="doneDaysTag">30 days</span>
+              </div>
+              <p class="checkout-hint">Enter this access code and your email inside GhostProxy on Android or Windows.</p>
+              <div class="code-reveal-box">
+                <span class="code-reveal-val mono" id="issuedCodeValue">GP-XXXX-XXXX</span>
+                <button type="button" class="btn btn-primary" id="copyIssuedCodeBtn">Copy code</button>
+              </div>
+              <span class="status-feedback" id="codeCopyFeedback" aria-live="polite"></span>
+              <div class="checkout-actions">
+                <button type="button" class="btn btn-ghost" id="buyAnotherBtn">Buy another code</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="walkthrough" class="band band-ink">
       <div class="container walkthrough-box">
         <div class="walkthrough-copy">
@@ -269,7 +365,7 @@
       <nav class="footer-links" aria-label="Footer">
         <a href="#downloads">Downloads</a>
         <a href="#features">Features</a>
-        <a href="#use-cases">Use cases</a>
+        <a href="#pricing">Pricing</a>
         <a href="#walkthrough">Walkthrough</a>
         <a href="404.html">Help</a>
       </nav>

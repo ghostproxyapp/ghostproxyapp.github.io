@@ -320,4 +320,206 @@ document.addEventListener("DOMContentLoaded", () => {
   featureTabs.forEach((tab) => {
     tab.addEventListener("click", () => selectFeature(tab.getAttribute("data-feature-tab")));
   });
+
+  // Automated Bybit UID Checkout (Supabase Edge Function)
+  const BYBIT_CHECKOUT_URL = "https://rfvuueqlrhbdjmorhjkv.supabase.co/functions/v1/bybit-checkout";
+  const PLANS = {
+    "30d": { id: "30d", title: "30-Day Access ($5 USDT)", days: 30 },
+    "60d": { id: "60d", title: "60-Day Access ($9 USDT)", days: 60 },
+  };
+  let selectedPlanId = "30d";
+  let currentOrder = null;
+
+  const planCards = Array.from(document.querySelectorAll("[data-plan-card]"));
+  const buyBtns = Array.from(document.querySelectorAll("[data-buy-plan]"));
+  const stepForm = document.getElementById("checkoutStepForm");
+  const stepPay = document.getElementById("checkoutStepPay");
+  const stepDone = document.getElementById("checkoutStepDone");
+  const planHeading = document.getElementById("checkoutPlanHeading");
+  const emailInput = document.getElementById("buyerEmail");
+  const emailErr = document.getElementById("emailError");
+  const startBtn = document.getElementById("startBybitOrderBtn");
+  const payOrderLabel = document.getElementById("payOrderLabel");
+  const payUidValue = document.getElementById("payUidValue");
+  const payExactValue = document.getElementById("payExactValue");
+  const txInput = document.getElementById("bybitTxInput");
+  const verifyFeedback = document.getElementById("verifyFeedback");
+  const verifyBtn = document.getElementById("verifyBybitBtn");
+  const resetOrderBtn = document.getElementById("resetOrderBtn");
+  const copyUidBtn = document.getElementById("copyUidBtn");
+  const copyAmtBtn = document.getElementById("copyAmtBtn");
+  const issuedCodeEl = document.getElementById("issuedCodeValue");
+  const doneDaysTag = document.getElementById("doneDaysTag");
+  const copyCodeBtn = document.getElementById("copyIssuedCodeBtn");
+  const codeCopyFeedback = document.getElementById("codeCopyFeedback");
+  const buyAnotherBtn = document.getElementById("buyAnotherBtn");
+
+  function setPlan(planId) {
+    const p = PLANS[planId] || PLANS["30d"];
+    selectedPlanId = p.id;
+    planCards.forEach((c) => c.classList.toggle("is-selected", c.getAttribute("data-plan-card") === p.id));
+    if (planHeading) planHeading.textContent = p.title;
+  }
+  setPlan("30d");
+
+  function showCheckoutStep(which) {
+    if (stepForm) stepForm.hidden = which !== "form";
+    if (stepPay) stepPay.hidden = which !== "pay";
+    if (stepDone) stepDone.hidden = which !== "done";
+  }
+
+  function validateEmailField() {
+    const val = (emailInput?.value || "").trim();
+    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val);
+    if (emailErr) {
+      emailErr.textContent = val.length === 0 ? "Enter your email address." : ok ? "" : "Use a valid email format (e.g. name@example.com).";
+    }
+    return ok ? val : null;
+  }
+
+  if (emailInput) {
+    emailInput.addEventListener("blur", () => {
+      if (emailInput.value.trim().length > 0) validateEmailField();
+    });
+  }
+
+  buyBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setPlan(btn.getAttribute("data-buy-plan"));
+      showCheckoutStep("form");
+      emailInput?.focus();
+    });
+  });
+
+  async function postCheckout(payload) {
+    const res = await fetch(BYBIT_CHECKOUT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.ok === false) {
+      throw new Error(data.error || `Request failed (${res.status})`);
+    }
+    return data;
+  }
+
+  if (startBtn) {
+    startBtn.addEventListener("click", async () => {
+      const email = validateEmailField();
+      if (!email) {
+        emailInput?.focus();
+        return;
+      }
+      const orig = startBtn.textContent;
+      startBtn.disabled = true;
+      startBtn.textContent = "Creating order…";
+      if (emailErr) emailErr.textContent = "";
+      try {
+        const order = await postCheckout({ action: "create", planId: selectedPlanId, email });
+        currentOrder = order;
+        if (payOrderLabel) payOrderLabel.textContent = `Order ${order.orderRef}`;
+        if (payUidValue) payUidValue.textContent = order.bybitUid;
+        if (payExactValue) payExactValue.textContent = `${order.exactUsdt} USDT`;
+        if (verifyFeedback) {
+          verifyFeedback.classList.remove("is-ok");
+          verifyFeedback.textContent = "";
+        }
+        showCheckoutStep("pay");
+      } catch (err) {
+        if (emailErr) emailErr.textContent = err.message || "Could not create order.";
+      } finally {
+        startBtn.disabled = false;
+        startBtn.textContent = orig;
+      }
+    });
+  }
+
+  async function copyTextFeedback(btn, text, msgEl, label) {
+    if (!text) return;
+    const orig = btn.textContent;
+    btn.disabled = true;
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = "Copied";
+      if (msgEl) {
+        msgEl.classList.add("is-ok");
+        msgEl.classList.remove("is-error");
+        msgEl.textContent = `${label} copied.`;
+      }
+    } catch (_) {
+      btn.textContent = orig;
+    } finally {
+      window.setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }, 1200);
+    }
+  }
+
+  if (copyUidBtn) {
+    copyUidBtn.addEventListener("click", () => {
+      copyTextFeedback(copyUidBtn, currentOrder?.bybitUid || "", verifyFeedback, "Bybit UID");
+    });
+  }
+  if (copyAmtBtn) {
+    copyAmtBtn.addEventListener("click", () => {
+      copyTextFeedback(copyAmtBtn, currentOrder?.exactUsdt || "", verifyFeedback, "Exact USDT amount");
+    });
+  }
+
+  if (verifyBtn) {
+    verifyBtn.addEventListener("click", async () => {
+      if (!currentOrder?.orderRef) return;
+      const orig = verifyBtn.textContent;
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = "Checking Bybit…";
+      if (verifyFeedback) {
+        verifyFeedback.classList.remove("is-ok");
+        verifyFeedback.textContent = "";
+      }
+      try {
+        const res = await postCheckout({
+          action: "verify",
+          orderRef: currentOrder.orderRef,
+          txId: (txInput?.value || "").trim(),
+        });
+        if (res.status === "paid" && res.code) {
+          if (issuedCodeEl) issuedCodeEl.textContent = res.code;
+          if (doneDaysTag) doneDaysTag.textContent = `${res.durationDays || 30} days`;
+          if (codeCopyFeedback) codeCopyFeedback.textContent = "";
+          showCheckoutStep("done");
+        } else {
+          if (verifyFeedback) {
+            verifyFeedback.classList.remove("is-ok");
+            verifyFeedback.textContent = res.message || "Payment not seen yet — wait a moment and click Verify again.";
+          }
+        }
+      } catch (err) {
+        if (verifyFeedback) {
+          verifyFeedback.classList.remove("is-ok");
+          verifyFeedback.textContent = err.message || "Verification failed.";
+        }
+      } finally {
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = orig;
+      }
+    });
+  }
+
+  if (copyCodeBtn) {
+    copyCodeBtn.addEventListener("click", () => {
+      copyTextFeedback(copyCodeBtn, issuedCodeEl?.textContent || "", codeCopyFeedback, "Access code");
+    });
+  }
+  if (resetOrderBtn) {
+    resetOrderBtn.addEventListener("click", () => showCheckoutStep("form"));
+  }
+  if (buyAnotherBtn) {
+    buyAnotherBtn.addEventListener("click", () => {
+      currentOrder = null;
+      if (txInput) txInput.value = "";
+      showCheckoutStep("form");
+    });
+  }
 });
