@@ -336,12 +336,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const stepForm = document.getElementById("checkoutStepForm");
   const stepPay = document.getElementById("checkoutStepPay");
   const stepDone = document.getElementById("checkoutStepDone");
-  const stepRecover = document.getElementById("checkoutStepRecover");
   const planHeading = document.getElementById("checkoutPlanHeading");
   const emailInput = document.getElementById("buyerEmail");
   const emailErr = document.getElementById("emailError");
   const startBtn = document.getElementById("startBybitOrderBtn");
-  const openRecoverBtn = document.getElementById("openRecoverBtn");
   const payOrderLabel = document.getElementById("payOrderLabel");
   const payUidValue = document.getElementById("payUidValue");
   const payExactValue = document.getElementById("payExactValue");
@@ -356,11 +354,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const copyCodeBtn = document.getElementById("copyIssuedCodeBtn");
   const codeCopyFeedback = document.getElementById("codeCopyFeedback");
   const buyAnotherBtn = document.getElementById("buyAnotherBtn");
-  const recoverEmailInput = document.getElementById("recoverEmail");
-  const recoverTxInput = document.getElementById("recoverTxInput");
-  const recoverFeedback = document.getElementById("recoverFeedback");
-  const recoverPaidBtn = document.getElementById("recoverPaidBtn");
-  const backToOrderBtn = document.getElementById("backToOrderBtn");
 
   function saveDraft(stateObj) {
     try {
@@ -393,7 +386,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (stepForm) stepForm.hidden = which !== "form";
     if (stepPay) stepPay.hidden = which !== "pay";
     if (stepDone) stepDone.hidden = which !== "done";
-    if (stepRecover) stepRecover.hidden = which !== "recover";
   }
 
   function populateOrderUi(order) {
@@ -590,51 +582,6 @@ document.addEventListener("DOMContentLoaded", () => {
       saveDraft(null);
       if (txInput) txInput.value = "";
       showCheckoutStep("form");
-    });
-  }
-  if (openRecoverBtn) {
-    openRecoverBtn.addEventListener("click", () => {
-      if (recoverFeedback) recoverFeedback.textContent = "";
-      showCheckoutStep("recover");
-      recoverEmailInput?.focus();
-    });
-  }
-  if (backToOrderBtn) {
-    backToOrderBtn.addEventListener("click", () => showCheckoutStep("form"));
-  }
-  if (recoverPaidBtn) {
-    recoverPaidBtn.addEventListener("click", async () => {
-      const em = (recoverEmailInput?.value || "").trim();
-      const tx = (recoverTxInput?.value || "").trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) {
-        if (recoverFeedback) recoverFeedback.textContent = "Enter the email address used at checkout.";
-        recoverEmailInput?.focus();
-        return;
-      }
-      if (tx.length < 6) {
-        if (recoverFeedback) recoverFeedback.textContent = "Paste your full Bybit Transfer ID (TxID).";
-        recoverTxInput?.focus();
-        return;
-      }
-      const orig = recoverPaidBtn.textContent;
-      recoverPaidBtn.disabled = true;
-      recoverPaidBtn.textContent = "Searching…";
-      if (recoverFeedback) recoverFeedback.textContent = "";
-      try {
-        const res = await postCheckout({ action: "recover", email: em, txId: tx });
-        if (res.status === "paid" && res.code) {
-          populateDoneUi(res.code, res.durationDays, !!res.emailSent);
-          saveDraft({ status: "paid", code: res.code, durationDays: res.durationDays, orderRef: res.orderRef, emailSent: !!res.emailSent });
-          showCheckoutStep("done");
-        } else {
-          if (recoverFeedback) recoverFeedback.textContent = res.message || "No matching paid order found yet.";
-        }
-      } catch (err) {
-        if (recoverFeedback) recoverFeedback.textContent = err.message || "Could not recover code.";
-      } finally {
-        recoverPaidBtn.disabled = false;
-        recoverPaidBtn.textContent = orig;
-      }
     });
   }
 });
