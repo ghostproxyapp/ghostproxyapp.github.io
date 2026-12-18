@@ -286,6 +286,28 @@
               </div>
               <div class="checkout-actions">
                 <button type="button" class="btn btn-primary" id="startBybitOrderBtn">Get Bybit payment details</button>
+                <button type="button" class="btn btn-ghost" id="openRecoverBtn">Already paid? Find lost code</button>
+              </div>
+            </div>
+
+            <div id="checkoutStepRecover" hidden>
+              <div class="visual-head">
+                <span class="visual-title">Recover paid code</span>
+                <span class="visual-tag">Email + TxID</span>
+              </div>
+              <p class="checkout-hint">Closed the tab after paying? Enter the email used at checkout and your Bybit Transfer ID to reveal your code again.</p>
+              <div class="field-stack">
+                <label for="recoverEmail">Checkout email address</label>
+                <input id="recoverEmail" class="text-input" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com">
+              </div>
+              <div class="field-stack">
+                <label for="recoverTxInput">Bybit Transfer ID (TxID)</label>
+                <input id="recoverTxInput" class="text-input mono" type="text" autocomplete="off" placeholder="Paste ID from Bybit History">
+              </div>
+              <span class="field-error" id="recoverFeedback" aria-live="polite"></span>
+              <div class="checkout-actions">
+                <button type="button" class="btn btn-primary" id="recoverPaidBtn">Find my code</button>
+                <button type="button" class="btn btn-ghost" id="backToOrderBtn">Back to checkout</button>
               </div>
             </div>
 

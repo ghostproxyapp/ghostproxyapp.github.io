@@ -327,6 +327,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "30d": { id: "30d", title: "30-Day Access ($3 USDT)", days: 30 },
     "60d": { id: "60d", title: "60-Day Access ($5 USDT)", days: 60 },
   };
+  const STORAGE_KEY = "ghostproxy_bybit_state";
   let selectedPlanId = "30d";
   let currentOrder = null;
 
@@ -335,10 +336,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const stepForm = document.getElementById("checkoutStepForm");
   const stepPay = document.getElementById("checkoutStepPay");
   const stepDone = document.getElementById("checkoutStepDone");
+  const stepRecover = document.getElementById("checkoutStepRecover");
   const planHeading = document.getElementById("checkoutPlanHeading");
   const emailInput = document.getElementById("buyerEmail");
   const emailErr = document.getElementById("emailError");
   const startBtn = document.getElementById("startBybitOrderBtn");
+  const openRecoverBtn = document.getElementById("openRecoverBtn");
   const payOrderLabel = document.getElementById("payOrderLabel");
   const payUidValue = document.getElementById("payUidValue");
   const payExactValue = document.getElementById("payExactValue");
@@ -353,6 +356,30 @@ document.addEventListener("DOMContentLoaded", () => {
   const copyCodeBtn = document.getElementById("copyIssuedCodeBtn");
   const codeCopyFeedback = document.getElementById("codeCopyFeedback");
   const buyAnotherBtn = document.getElementById("buyAnotherBtn");
+  const recoverEmailInput = document.getElementById("recoverEmail");
+  const recoverTxInput = document.getElementById("recoverTxInput");
+  const recoverFeedback = document.getElementById("recoverFeedback");
+  const recoverPaidBtn = document.getElementById("recoverPaidBtn");
+  const backToOrderBtn = document.getElementById("backToOrderBtn");
+
+  function saveDraft(stateObj) {
+    try {
+      if (!stateObj) {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } else {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stateObj));
+      }
+    } catch (_) {}
+  }
+
+  function loadDraft() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
 
   function setPlan(planId) {
     const p = PLANS[planId] || PLANS["30d"];
@@ -366,6 +393,35 @@ document.addEventListener("DOMContentLoaded", () => {
     if (stepForm) stepForm.hidden = which !== "form";
     if (stepPay) stepPay.hidden = which !== "pay";
     if (stepDone) stepDone.hidden = which !== "done";
+    if (stepRecover) stepRecover.hidden = which !== "recover";
+  }
+
+  function populateOrderUi(order) {
+    currentOrder = order;
+    if (payOrderLabel) payOrderLabel.textContent = `Order ${order.orderRef}`;
+    if (payUidValue) payUidValue.textContent = order.bybitUid;
+    if (payExactValue) payExactValue.textContent = `${order.exactUsdt} USDT`;
+  }
+
+  function populateDoneUi(code, days) {
+    if (issuedCodeEl) issuedCodeEl.textContent = code;
+    if (doneDaysTag) doneDaysTag.textContent = `${days || 30} days`;
+    if (codeCopyFeedback) codeCopyFeedback.textContent = "";
+  }
+
+  // Restore unfinished order or paid code if buyer refreshes/reopens tab
+  const savedDraft = loadDraft();
+  if (savedDraft) {
+    if (savedDraft.status === "paid" && savedDraft.code) {
+      populateDoneUi(savedDraft.code, savedDraft.durationDays);
+      showCheckoutStep("done");
+    } else if (savedDraft.orderRef && savedDraft.expiresAt && Date.parse(savedDraft.expiresAt) > Date.now()) {
+      setPlan(savedDraft.planId || "30d");
+      populateOrderUi(savedDraft);
+      showCheckoutStep("pay");
+    } else {
+      saveDraft(null);
+    }
   }
 
   function validateEmailField() {
@@ -417,10 +473,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (emailErr) emailErr.textContent = "";
       try {
         const order = await postCheckout({ action: "create", planId: selectedPlanId, email });
-        currentOrder = order;
-        if (payOrderLabel) payOrderLabel.textContent = `Order ${order.orderRef}`;
-        if (payUidValue) payUidValue.textContent = order.bybitUid;
-        if (payExactValue) payExactValue.textContent = `${order.exactUsdt} USDT`;
+        populateOrderUi(order);
+        saveDraft(order);
         if (verifyFeedback) {
           verifyFeedback.classList.remove("is-ok");
           verifyFeedback.textContent = "";
@@ -494,9 +548,8 @@ document.addEventListener("DOMContentLoaded", () => {
           txId: txVal,
         });
         if (res.status === "paid" && res.code) {
-          if (issuedCodeEl) issuedCodeEl.textContent = res.code;
-          if (doneDaysTag) doneDaysTag.textContent = `${res.durationDays || 30} days`;
-          if (codeCopyFeedback) codeCopyFeedback.textContent = "";
+          populateDoneUi(res.code, res.durationDays);
+          saveDraft({ status: "paid", code: res.code, durationDays: res.durationDays, orderRef: res.orderRef || currentOrder.orderRef });
           showCheckoutStep("done");
         } else {
           if (verifyFeedback) {
@@ -522,13 +575,62 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
   if (resetOrderBtn) {
-    resetOrderBtn.addEventListener("click", () => showCheckoutStep("form"));
+    resetOrderBtn.addEventListener("click", () => {
+      saveDraft(null);
+      showCheckoutStep("form");
+    });
   }
   if (buyAnotherBtn) {
     buyAnotherBtn.addEventListener("click", () => {
       currentOrder = null;
+      saveDraft(null);
       if (txInput) txInput.value = "";
       showCheckoutStep("form");
+    });
+  }
+  if (openRecoverBtn) {
+    openRecoverBtn.addEventListener("click", () => {
+      if (recoverFeedback) recoverFeedback.textContent = "";
+      showCheckoutStep("recover");
+      recoverEmailInput?.focus();
+    });
+  }
+  if (backToOrderBtn) {
+    backToOrderBtn.addEventListener("click", () => showCheckoutStep("form"));
+  }
+  if (recoverPaidBtn) {
+    recoverPaidBtn.addEventListener("click", async () => {
+      const em = (recoverEmailInput?.value || "").trim();
+      const tx = (recoverTxInput?.value || "").trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) {
+        if (recoverFeedback) recoverFeedback.textContent = "Enter the email address used at checkout.";
+        recoverEmailInput?.focus();
+        return;
+      }
+      if (tx.length < 6) {
+        if (recoverFeedback) recoverFeedback.textContent = "Paste your full Bybit Transfer ID (TxID).";
+        recoverTxInput?.focus();
+        return;
+      }
+      const orig = recoverPaidBtn.textContent;
+      recoverPaidBtn.disabled = true;
+      recoverPaidBtn.textContent = "Searching…";
+      if (recoverFeedback) recoverFeedback.textContent = "";
+      try {
+        const res = await postCheckout({ action: "recover", email: em, txId: tx });
+        if (res.status === "paid" && res.code) {
+          populateDoneUi(res.code, res.durationDays);
+          saveDraft({ status: "paid", code: res.code, durationDays: res.durationDays, orderRef: res.orderRef });
+          showCheckoutStep("done");
+        } else {
+          if (recoverFeedback) recoverFeedback.textContent = res.message || "No matching paid order found yet.";
+        }
+      } catch (err) {
+        if (recoverFeedback) recoverFeedback.textContent = err.message || "Could not recover code.";
+      } finally {
+        recoverPaidBtn.disabled = false;
+        recoverPaidBtn.textContent = orig;
+      }
     });
   }
 });
