@@ -1,26 +1,26 @@
-const RELEASES_BASE_URL = "https://github.com/ghostproxyapp/ghostproxyapp.github.io/releases/download/v1.0.2651";
+const RELEASES_BASE_URL = "https://github.com/ghostproxyapp/ghostproxyapp.github.io/releases/download/v15.1.0";
 
 const BUILDS = {
   arm64: {
-    title: "Android 64-bit: GhostProxy-Fenix-arm64.apk (195.9 MB)",
+    title: "Android 64-bit: GhostProxy-Fenix-arm64.apk (120.4 MB)",
     file: "GhostProxy-Fenix-arm64.apk",
     buttonText: "Download APK",
-    sha256: "2D453CD3E6C9AE1EFE7C30735DC6F21599D9B1E708BAE97EE78811FB1EBE379D",
-    note: "Recommended for Redmi, Samsung, Pixel, and most Android 9+ phones."
+    sha256: "98CD1FCB39B059CC40061398A5CC443C96DE9A214134BAD879B846475691885A",
+    note: "Recommended for Redmi, Samsung, Pixel, and most Android 9+ phones (v15.1)."
   },
   arm32: {
-    title: "Android 32-bit: GhostProxy-Fenix-arm.apk (190.9 MB)",
+    title: "Android 32-bit: GhostProxy-Fenix-arm.apk (116.1 MB)",
     file: "GhostProxy-Fenix-arm.apk",
     buttonText: "Download APK",
-    sha256: "50F962DC2CCE04B31A4BD63BC6590A090C8E130C6C157F5CACDD65D87381905F",
-    note: "For 32-bit Android 9+ devices or older budget phones."
+    sha256: "70B6534691A88C3B70464994D2C30DED05EEFB5386D28007D5A52F9CAAC535C9",
+    note: "For 32-bit Android 9+ devices or older budget phones (v15.1)."
   },
   win64: {
-    title: "Windows Desktop: GhostProxy.exe (75.1 MB)",
+    title: "Windows Desktop: GhostProxy.exe (75.2 MB)",
     file: "GhostProxy.exe",
     buttonText: "Download EXE",
-    sha256: "75C1AF0BB35E5C6FBE8458A0C3EACB3ABBB7FF94EA5D1E16E70BAB1CFA9355C7",
-    note: "Run multiple isolated browser windows side by side on Windows 10 and 11."
+    sha256: "E1474BCFC6A4B0F883B1CABDD90D29062EA9F3C1A1DF73A86FF80E72B80BD0F2",
+    note: "Run multiple isolated browser windows side by side on Windows 10 and 11 (v15.1)."
   }
 };
 
@@ -352,6 +352,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const copyCodeBtn = document.getElementById("copyIssuedCodeBtn");
   const codeCopyFeedback = document.getElementById("codeCopyFeedback");
   const buyAnotherBtn = document.getElementById("buyAnotherBtn");
+  const lookupDetails = document.getElementById("lookupOrderDetails");
+  const lookupRefInput = document.getElementById("lookupOrderRef");
+  const lookupEmailInput = document.getElementById("lookupOrderEmail");
+  const lookupOrderBtn = document.getElementById("lookupOrderBtn");
+  const lookupFeedback = document.getElementById("lookupOrderFeedback");
 
   function saveDraft(stateObj) {
     try {
@@ -394,7 +399,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function populateGatewayUi(order) {
     currentOrder = order;
     if (gwOrderLabel) gwOrderLabel.textContent = `Order ${order.orderRef}`;
-    if (gwAmountTag) gwAmountTag.textContent = `$${order.exactUsdt} USD`;
+    if (gwAmountTag) gwAmountTag.textContent = order.exactUsdt ? `$${order.exactUsdt} USD` : "Pending";
     if (openNowPayLink && order.invoiceUrl) openNowPayLink.href = order.invoiceUrl;
   }
 
@@ -466,9 +471,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Restore unfinished order or paid code across page refresh / NOWPayments redirect
+  const urlOrderParam = (new URLSearchParams(window.location.search).get("order") || "").trim().toUpperCase();
   const savedDraft = loadDraft();
   if (savedDraft) {
-    if (savedDraft.status === "paid" && savedDraft.code) {
+    if (savedDraft.status === "paid" && savedDraft.code && (!urlOrderParam || !savedDraft.orderRef || savedDraft.orderRef === urlOrderParam)) {
       populateDoneUi(savedDraft.code, savedDraft.durationDays, savedDraft.emailSent);
       showCheckoutStep("done");
     } else if (
@@ -476,7 +482,8 @@ document.addEventListener("DOMContentLoaded", () => {
       savedDraft.buyerEmail &&
       savedDraft.invoiceUrl &&
       savedDraft.expiresAt &&
-      Date.parse(savedDraft.expiresAt) + 24 * 60 * 60 * 1000 > Date.now()
+      Date.parse(savedDraft.expiresAt) + 24 * 60 * 60 * 1000 > Date.now() &&
+      (!urlOrderParam || savedDraft.orderRef === urlOrderParam)
     ) {
       setPlan(savedDraft.planId || "30d");
       populateGatewayUi(savedDraft);
@@ -486,6 +493,84 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       saveDraft(null);
     }
+  }
+
+  // If buyer landed via NOWPayments success_url (?order=ORD-...) without localStorage, open lookup prefilled
+  if (urlOrderParam && /^ORD-[A-Z0-9]{4,12}$/.test(urlOrderParam) && (!currentOrder || currentOrder.orderRef !== urlOrderParam)) {
+    if (stepDone && stepDone.hidden) {
+      if (lookupDetails) lookupDetails.open = true;
+      if (lookupRefInput) lookupRefInput.value = urlOrderParam;
+      if (lookupFeedback) {
+        lookupFeedback.classList.remove("is-ok");
+        lookupFeedback.textContent = `Enter the checkout email used for ${urlOrderParam} to view your access code.`;
+      }
+    }
+  }
+
+  if (lookupOrderBtn) {
+    lookupOrderBtn.addEventListener("click", async () => {
+      const ref = (lookupRefInput?.value || "").trim().toUpperCase();
+      const email = (lookupEmailInput?.value || "").trim().toLowerCase();
+      if (!/^ORD-[A-Z0-9]{4,12}$/.test(ref)) {
+        if (lookupFeedback) {
+          lookupFeedback.classList.remove("is-ok");
+          lookupFeedback.textContent = "Enter a valid order reference (e.g. ORD-ABC123).";
+        }
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        if (lookupFeedback) {
+          lookupFeedback.classList.remove("is-ok");
+          lookupFeedback.textContent = "Enter the email address used during checkout.";
+        }
+        return;
+      }
+      const orig = lookupOrderBtn.textContent;
+      lookupOrderBtn.disabled = true;
+      lookupOrderBtn.textContent = "Checking…";
+      try {
+        const res = await postCheckout({ action: "status", orderRef: ref, email });
+        if (res.status === "paid" && res.code) {
+          populateDoneUi(res.code, res.durationDays, !!res.emailSent);
+          saveDraft({
+            status: "paid",
+            code: res.code,
+            durationDays: res.durationDays,
+            orderRef: res.orderRef || ref,
+            emailSent: !!res.emailSent,
+          });
+          showCheckoutStep("done");
+        } else if (res.status === "pending" && res.invoiceUrl) {
+          const restored = {
+            orderRef: res.orderRef || ref,
+            buyerEmail: email,
+            invoiceUrl: res.invoiceUrl,
+            exactUsdt: "",
+            expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+          };
+          populateGatewayUi(restored);
+          if (gwAmountTag) gwAmountTag.textContent = "Pending";
+          saveDraft(restored);
+          if (gwFeedback) {
+            gwFeedback.classList.remove("is-ok");
+            gwFeedback.textContent = res.message || "Waiting for NOWPayments confirmation.";
+          }
+          showCheckoutStep("gateway");
+          startGatewayPoll();
+        } else if (lookupFeedback) {
+          lookupFeedback.classList.remove("is-ok");
+          lookupFeedback.textContent = res.message || "Order is expired or not confirmed yet.";
+        }
+      } catch (err) {
+        if (lookupFeedback) {
+          lookupFeedback.classList.remove("is-ok");
+          lookupFeedback.textContent = err.message || "Could not look up that order.";
+        }
+      } finally {
+        lookupOrderBtn.disabled = false;
+        lookupOrderBtn.textContent = orig;
+      }
+    });
   }
 
   function validateEmailField() {

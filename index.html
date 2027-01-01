@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0B4F8A">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/radio-canada-big.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20270103">
+  <link rel="stylesheet" href="styles.css?v=20270104">
 </head>
 <body>
   <header class="site-header" id="siteHeader">
@@ -44,7 +44,7 @@
             <a class="btn btn-secondary" href="#walkthrough">Watch walkthrough</a>
           </div>
           <p class="hero-meta">
-            Android 64-bit (<span class="mono">195.9 MB</span>), Android 32-bit (<span class="mono">190.9 MB</span>), and Windows (<span class="mono">75.1 MB</span>).
+            v15.1 — Android 64-bit (<span class="mono">120.4 MB</span>), Android 32-bit (<span class="mono">116.1 MB</span>), and Windows (<span class="mono">75.2 MB</span>).
           </p>
         </div>
 
@@ -117,11 +117,11 @@
 
           <div class="picker-result" id="pickerResult" aria-live="polite">
             <div class="picker-meta">
-              <span class="picker-title" id="pickedTitle">Android 64-bit: GhostProxy-Fenix-arm64.apk (195.9 MB)</span>
-              <span class="picker-note" id="pickedNote">Recommended for Redmi, Samsung, Pixel, and most Android 9+ phones.</span>
+              <span class="picker-title" id="pickedTitle">Android 64-bit: GhostProxy-Fenix-arm64.apk (120.4 MB)</span>
+              <span class="picker-note" id="pickedNote">Recommended for Redmi, Samsung, Pixel, and most Android 9+ phones (v15.1).</span>
             </div>
             <div class="picker-actions">
-              <a id="pickedDownload" class="btn btn-primary" href="https://github.com/ghostproxyapp/ghostproxyapp.github.io/releases/download/v1.0.2651/GhostProxy-Fenix-arm64.apk" download>Download APK</a>
+              <a id="pickedDownload" class="btn btn-primary" href="https://github.com/ghostproxyapp/ghostproxyapp.github.io/releases/download/v15.1.0/GhostProxy-Fenix-arm64.apk" download>Download APK</a>
               <button type="button" class="btn-ghost" id="pickedCopyHash">Copy SHA-256</button>
             </div>
           </div>
@@ -135,19 +135,19 @@
             </p>
             <div class="details-grid">
               <div class="detail-card">
-                <strong>Android 64-bit (<span class="mono">195.9 MB</span>)</strong>
-                <a href="https://github.com/ghostproxyapp/ghostproxyapp.github.io/releases/download/v1.0.2651/GhostProxy-Fenix-arm64.apk" download>GhostProxy-Fenix-arm64.apk</a>
-                <code class="mono">2D453CD3E6C9AE1EFE7C30735DC6F21599D9B1E708BAE97EE78811FB1EBE379D</code>
+                <strong>Android 64-bit (<span class="mono">120.4 MB</span>)</strong>
+                <a href="https://github.com/ghostproxyapp/ghostproxyapp.github.io/releases/download/v15.1.0/GhostProxy-Fenix-arm64.apk" download>GhostProxy-Fenix-arm64.apk</a>
+                <code class="mono">98CD1FCB39B059CC40061398A5CC443C96DE9A214134BAD879B846475691885A</code>
               </div>
               <div class="detail-card">
-                <strong>Android 32-bit (<span class="mono">190.9 MB</span>)</strong>
-                <a href="https://github.com/ghostproxyapp/ghostproxyapp.github.io/releases/download/v1.0.2651/GhostProxy-Fenix-arm.apk" download>GhostProxy-Fenix-arm.apk</a>
-                <code class="mono">50F962DC2CCE04B31A4BD63BC6590A090C8E130C6C157F5CACDD65D87381905F</code>
+                <strong>Android 32-bit (<span class="mono">116.1 MB</span>)</strong>
+                <a href="https://github.com/ghostproxyapp/ghostproxyapp.github.io/releases/download/v15.1.0/GhostProxy-Fenix-arm.apk" download>GhostProxy-Fenix-arm.apk</a>
+                <code class="mono">70B6534691A88C3B70464994D2C30DED05EEFB5386D28007D5A52F9CAAC535C9</code>
               </div>
               <div class="detail-card">
-                <strong>Windows 64-bit (<span class="mono">75.1 MB</span>)</strong>
-                <a href="https://github.com/ghostproxyapp/ghostproxyapp.github.io/releases/download/v1.0.2651/GhostProxy.exe" download>GhostProxy.exe</a>
-                <code class="mono">75C1AF0BB35E5C6FBE8458A0C3EACB3ABBB7FF94EA5D1E16E70BAB1CFA9355C7</code>
+                <strong>Windows 64-bit (<span class="mono">75.2 MB</span>)</strong>
+                <a href="https://github.com/ghostproxyapp/ghostproxyapp.github.io/releases/download/v15.1.0/GhostProxy.exe" download>GhostProxy.exe</a>
+                <code class="mono">E1474BCFC6A4B0F883B1CABDD90D29062EA9F3C1A1DF73A86FF80E72B80BD0F2</code>
               </div>
             </div>
           </details>
@@ -287,6 +287,21 @@
               <div class="checkout-actions">
                 <button type="button" class="btn btn-primary" id="startCheckoutBtn">Pay with NOWPayments</button>
               </div>
+              <details class="clean-details" id="lookupOrderDetails">
+                <summary>Already paid? Check an existing order</summary>
+                <div class="field-stack">
+                  <label for="lookupOrderRef">Order reference</label>
+                  <input id="lookupOrderRef" class="text-input mono" type="text" placeholder="ORD-XXXXXX" autocomplete="off">
+                </div>
+                <div class="field-stack">
+                  <label for="lookupOrderEmail">Checkout email</label>
+                  <input id="lookupOrderEmail" class="text-input" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com">
+                </div>
+                <div class="checkout-actions">
+                  <button type="button" class="btn btn-secondary" id="lookupOrderBtn">Look up order</button>
+                </div>
+                <span class="field-error" id="lookupOrderFeedback" aria-live="polite"></span>
+              </details>
             </div>
 
             <div id="checkoutStepGateway" hidden>
@@ -330,7 +345,7 @@
           <p>See installation, access activation, proxy setup, and map pinning from start to finish.</p>
         </div>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="https://github.com/ghostproxyapp/ghostproxyapp.github.io/releases/download/v1.0.2651/GhostProxy-Walkthrough.mp4" download>Download video (1.1 MB)</a>
+          <a class="btn btn-primary" href="https://github.com/ghostproxyapp/ghostproxyapp.github.io/releases/download/v15.1.0/GhostProxy-Walkthrough.mp4" download>Download video (1.1 MB)</a>
           <a class="btn btn-secondary" href="#downloads">Back to downloads</a>
         </div>
       </div>
@@ -353,6 +368,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=20270103"></script>
+  <script src="app.js?v=20270104"></script>
 </body>
 </html>
