@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0B4F8A">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/radio-canada-big.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20270101">
+  <link rel="stylesheet" href="styles.css?v=20270102">
 </head>
 <body>
   <header class="site-header" id="siteHeader">
@@ -251,7 +251,7 @@
       <div class="container">
         <div class="section-head">
           <h2>Buy an access code with Crypto</h2>
-          <p class="lead">Pay via Bybit UID (zero fee) or On-Chain USDT from Binance, OKX, Trust Wallet, MetaMask, or Phantom — verify to receive your code immediately.</p>
+          <p class="lead">Choose Bybit UID (zero fee), direct On-Chain USDT, or NOWPayments (300+ coins including BTC, LTC, ETH, SOL, and USDT).</p>
         </div>
 
         <div class="pricing-layout">
@@ -289,7 +289,11 @@
                   </button>
                   <button type="button" class="pay-mode-btn" data-pay-method="onchain_usdt" aria-pressed="false">
                     <strong>On-Chain USDT</strong>
-                    <span>Any wallet / exchange</span>
+                    <span>BEP20 / TRC20 / SOL</span>
+                  </button>
+                  <button type="button" class="pay-mode-btn" data-pay-method="nowpayments" aria-pressed="false">
+                    <strong>NOWPayments</strong>
+                    <span>300+ coins &bull; 0.5% fee</span>
                   </button>
                 </div>
               </div>
@@ -350,6 +354,20 @@
               </div>
             </div>
 
+            <div id="checkoutStepGateway" hidden>
+              <div class="visual-head">
+                <span class="visual-title" id="gwOrderLabel">Order ORD-000000</span>
+                <span class="visual-tag" id="gwAmountTag">$5.00 USD</span>
+              </div>
+              <p class="checkout-hint">Complete payment on <strong>NOWPayments</strong> using BTC, LTC, ETH, SOL, USDT, or 300+ other coins. Once confirmed, your code appears here automatically and is emailed to you.</p>
+              <div class="checkout-actions">
+                <a class="btn btn-primary" id="openNowPayLink" href="#pricing" target="_blank" rel="noopener noreferrer">Open NOWPayments checkout</a>
+                <button type="button" class="btn btn-secondary" id="checkNowPayBtn">Check payment status</button>
+                <button type="button" class="btn btn-ghost" id="resetGwOrderBtn">Change plan / method</button>
+              </div>
+              <span class="field-error" id="gwFeedback" aria-live="polite"></span>
+            </div>
+
             <div id="checkoutStepDone" hidden>
               <div class="visual-head">
                 <span class="visual-title">Payment confirmed</span>
@@ -400,6 +418,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=20270101"></script>
+  <script src="app.js?v=20270102"></script>
 </body>
 </html>
