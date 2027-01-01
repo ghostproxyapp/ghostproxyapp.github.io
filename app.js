@@ -321,18 +321,23 @@ document.addEventListener("DOMContentLoaded", () => {
     tab.addEventListener("click", () => selectFeature(tab.getAttribute("data-feature-tab")));
   });
 
-  // Automated Bybit UID Checkout (Supabase Edge Function)
+  // Automated Multi-Mode Crypto Checkout (Bybit UID + On-Chain USDT via Supabase Edge Function)
   const BYBIT_CHECKOUT_URL = "https://rfvuueqlrhbdjmorhjkv.supabase.co/functions/v1/bybit-checkout";
   const PLANS = {
-    "30d": { id: "30d", title: "30-Day Access ($3 USDT)", days: 30 },
-    "60d": { id: "60d", title: "60-Day Access ($5 USDT)", days: 60 },
+    "30d": { id: "30d", title: "30-Day Access ($5 USDT)", days: 30 },
+    "60d": { id: "60d", title: "60-Day Access ($9 USDT)", days: 60 },
   };
   const STORAGE_KEY = "ghostproxy_bybit_state";
   let selectedPlanId = "30d";
+  let selectedPayMethod = "bybit_uid";
+  let selectedChain = "BSC";
   let currentOrder = null;
 
   const planCards = Array.from(document.querySelectorAll("[data-plan-card]"));
   const buyBtns = Array.from(document.querySelectorAll("[data-buy-plan]"));
+  const payMethodBtns = Array.from(document.querySelectorAll("[data-pay-method]"));
+  const chainPickerRow = document.getElementById("chainPickerRow");
+  const chainPills = Array.from(document.querySelectorAll("[data-chain]"));
   const stepForm = document.getElementById("checkoutStepForm");
   const stepPay = document.getElementById("checkoutStepPay");
   const stepDone = document.getElementById("checkoutStepDone");
@@ -341,8 +346,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const emailErr = document.getElementById("emailError");
   const startBtn = document.getElementById("startBybitOrderBtn");
   const payOrderLabel = document.getElementById("payOrderLabel");
+  const payInstructions = document.getElementById("payInstructions");
+  const payNetworkRow = document.getElementById("payNetworkRow");
+  const payChainLabel = document.getElementById("payChainLabel");
+  const payDestLabel = document.getElementById("payDestLabel");
   const payUidValue = document.getElementById("payUidValue");
+  const payAmtLabel = document.getElementById("payAmtLabel");
   const payExactValue = document.getElementById("payExactValue");
+  const txInputLabel = document.getElementById("txInputLabel");
   const txInput = document.getElementById("bybitTxInput");
   const verifyFeedback = document.getElementById("verifyFeedback");
   const verifyBtn = document.getElementById("verifyBybitBtn");
@@ -382,6 +393,34 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   setPlan("30d");
 
+  function setPaymentMethod(method) {
+    selectedPayMethod = method === "onchain_usdt" ? "onchain_usdt" : "bybit_uid";
+    payMethodBtns.forEach((b) => {
+      const on = b.getAttribute("data-pay-method") === selectedPayMethod;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    if (chainPickerRow) chainPickerRow.hidden = selectedPayMethod !== "onchain_usdt";
+  }
+
+  function setChain(chain) {
+    selectedChain = chain || "BSC";
+    chainPills.forEach((b) => {
+      const on = b.getAttribute("data-chain") === selectedChain;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+  }
+
+  payMethodBtns.forEach((btn) => {
+    btn.addEventListener("click", () => setPaymentMethod(btn.getAttribute("data-pay-method")));
+  });
+  chainPills.forEach((btn) => {
+    btn.addEventListener("click", () => setChain(btn.getAttribute("data-chain")));
+  });
+  setPaymentMethod("bybit_uid");
+  setChain("BSC");
+
   function showCheckoutStep(which) {
     if (stepForm) stepForm.hidden = which !== "form";
     if (stepPay) stepPay.hidden = which !== "pay";
@@ -390,9 +429,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function populateOrderUi(order) {
     currentOrder = order;
+    const isOnChain = order.paymentMethod === "onchain_usdt";
     if (payOrderLabel) payOrderLabel.textContent = `Order ${order.orderRef}`;
-    if (payUidValue) payUidValue.textContent = order.bybitUid;
+    if (payNetworkRow) payNetworkRow.hidden = !isOnChain;
+    if (payChainLabel) payChainLabel.textContent = order.chainLabel || order.chainType || "USDT";
+    if (payDestLabel) payDestLabel.textContent = isOnChain ? "Deposit Address" : "Bybit UID";
+    if (payUidValue) payUidValue.textContent = isOnChain ? (order.depositAddress || "-") : (order.bybitUid || "-");
+    if (payAmtLabel) payAmtLabel.textContent = isOnChain ? "Send USDT (net)" : "Send USDT";
     if (payExactValue) payExactValue.textContent = `${order.exactUsdt} USDT`;
+    if (payInstructions) {
+      payInstructions.innerHTML = isOnChain
+        ? `Send <strong>at least ${order.exactUsdt} USDT</strong> (net after withdrawal fee) on <strong>${order.chainLabel || order.chainType}</strong> to the address below, then paste your Transaction Hash (TxHash).`
+        : "Open Bybit, go to <strong>Assets &rarr; Withdraw / Internal Transfer &rarr; Bybit UID</strong>, send the USDT amount below, then paste your Transfer ID from History.";
+    }
+    if (txInputLabel) txInputLabel.textContent = isOnChain ? "Transaction Hash / TxID" : "Bybit Transfer ID (TxID)";
+    if (txInput) txInput.placeholder = isOnChain ? "Paste TxHash (e.g. 0x... or explorer link)" : "Paste ID from Bybit History";
+    if (verifyBtn) verifyBtn.textContent = isOnChain ? "Verify TxHash & get code" : "Verify TxID & get code";
   }
 
   function populateDoneUi(code, days, emailSent) {
@@ -413,6 +465,8 @@ document.addEventListener("DOMContentLoaded", () => {
       showCheckoutStep("done");
     } else if (savedDraft.orderRef && savedDraft.expiresAt && Date.parse(savedDraft.expiresAt) > Date.now()) {
       setPlan(savedDraft.planId || "30d");
+      setPaymentMethod(savedDraft.paymentMethod || "bybit_uid");
+      if (savedDraft.chainType) setChain(savedDraft.chainType);
       populateOrderUi(savedDraft);
       showCheckoutStep("pay");
     } else {
@@ -438,6 +492,7 @@ document.addEventListener("DOMContentLoaded", () => {
   buyBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       setPlan(btn.getAttribute("data-buy-plan"));
+      saveDraft(null);
       showCheckoutStep("form");
       emailInput?.focus();
     });
@@ -468,7 +523,13 @@ document.addEventListener("DOMContentLoaded", () => {
       startBtn.textContent = "Creating order…";
       if (emailErr) emailErr.textContent = "";
       try {
-        const order = await postCheckout({ action: "create", planId: selectedPlanId, email });
+        const order = await postCheckout({
+          action: "create",
+          planId: selectedPlanId,
+          email,
+          paymentMethod: selectedPayMethod,
+          chainType: selectedPayMethod === "onchain_usdt" ? selectedChain : "",
+        });
         populateOrderUi(order);
         saveDraft(order);
         if (verifyFeedback) {
@@ -509,7 +570,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (copyUidBtn) {
     copyUidBtn.addEventListener("click", () => {
-      copyTextFeedback(copyUidBtn, currentOrder?.bybitUid || "", verifyFeedback, "Bybit UID");
+      const isOnChain = currentOrder?.paymentMethod === "onchain_usdt";
+      const val = isOnChain ? (currentOrder?.depositAddress || "") : (currentOrder?.bybitUid || "");
+      copyTextFeedback(copyUidBtn, val, verifyFeedback, isOnChain ? "Deposit address" : "Bybit UID");
     });
   }
   if (copyAmtBtn) {
@@ -521,18 +584,21 @@ document.addEventListener("DOMContentLoaded", () => {
   if (verifyBtn) {
     verifyBtn.addEventListener("click", async () => {
       if (!currentOrder?.orderRef) return;
+      const isOnChain = currentOrder?.paymentMethod === "onchain_usdt";
       const txVal = (txInput?.value || "").trim();
       if (txVal.length < 6) {
         if (verifyFeedback) {
           verifyFeedback.classList.remove("is-ok");
-          verifyFeedback.textContent = "Paste your full Bybit Transfer ID (TxID) from Assets -> History -> Details.";
+          verifyFeedback.textContent = isOnChain
+            ? "Paste your full Transaction Hash (TxHash) from your wallet or exchange."
+            : "Paste your full Bybit Transfer ID (TxID) from Assets -> History -> Details.";
         }
         txInput?.focus();
         return;
       }
       const orig = verifyBtn.textContent;
       verifyBtn.disabled = true;
-      verifyBtn.textContent = "Checking Bybit…";
+      verifyBtn.textContent = isOnChain ? "Checking blockchain…" : "Checking Bybit…";
       if (verifyFeedback) {
         verifyFeedback.classList.remove("is-ok");
         verifyFeedback.textContent = "";
@@ -550,7 +616,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
           if (verifyFeedback) {
             verifyFeedback.classList.remove("is-ok");
-            verifyFeedback.textContent = res.message || "Transfer ID not seen yet — wait a few seconds and click Verify again.";
+            verifyFeedback.textContent = res.message || "Payment not confirmed yet — wait a few seconds and click Verify again.";
           }
         }
       } catch (err) {
