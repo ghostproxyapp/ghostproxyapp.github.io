@@ -321,54 +321,32 @@ document.addEventListener("DOMContentLoaded", () => {
     tab.addEventListener("click", () => selectFeature(tab.getAttribute("data-feature-tab")));
   });
 
-  // Automated Multi-Mode Crypto Checkout (Bybit UID + On-Chain USDT + NOWPayments 300+ Coins)
-  const BYBIT_CHECKOUT_URL = "https://rfvuueqlrhbdjmorhjkv.supabase.co/functions/v1/bybit-checkout";
+  // Automated NOWPayments Crypto Checkout (300+ coins via Supabase Edge Function)
   const NOWPAYMENTS_CHECKOUT_URL = "https://rfvuueqlrhbdjmorhjkv.supabase.co/functions/v1/nowpayments-checkout";
   const PLANS = {
-    "30d": { id: "30d", title: "30-Day Access ($5 USDT)", days: 30 },
-    "60d": { id: "60d", title: "60-Day Access ($9 USDT)", days: 60 },
+    "30d": { id: "30d", title: "30-Day Access ($5 USD)", days: 30 },
+    "60d": { id: "60d", title: "60-Day Access ($9 USD)", days: 60 },
   };
-  const STORAGE_KEY = "ghostproxy_bybit_state";
+  const STORAGE_KEY = "ghostproxy_checkout_state";
   let selectedPlanId = "30d";
-  let selectedPayMethod = "bybit_uid";
-  let selectedChain = "BSC";
   let currentOrder = null;
   let gwPollTimer = null;
 
   const planCards = Array.from(document.querySelectorAll("[data-plan-card]"));
   const buyBtns = Array.from(document.querySelectorAll("[data-buy-plan]"));
-  const payMethodBtns = Array.from(document.querySelectorAll("[data-pay-method]"));
-  const chainPickerRow = document.getElementById("chainPickerRow");
-  const chainPills = Array.from(document.querySelectorAll("[data-chain]"));
   const stepForm = document.getElementById("checkoutStepForm");
-  const stepPay = document.getElementById("checkoutStepPay");
   const stepGateway = document.getElementById("checkoutStepGateway");
   const stepDone = document.getElementById("checkoutStepDone");
+  const planHeading = document.getElementById("checkoutPlanHeading");
+  const emailInput = document.getElementById("buyerEmail");
+  const emailErr = document.getElementById("emailError");
+  const startBtn = document.getElementById("startCheckoutBtn");
   const gwOrderLabel = document.getElementById("gwOrderLabel");
   const gwAmountTag = document.getElementById("gwAmountTag");
   const openNowPayLink = document.getElementById("openNowPayLink");
   const checkNowPayBtn = document.getElementById("checkNowPayBtn");
   const resetGwOrderBtn = document.getElementById("resetGwOrderBtn");
   const gwFeedback = document.getElementById("gwFeedback");
-  const planHeading = document.getElementById("checkoutPlanHeading");
-  const emailInput = document.getElementById("buyerEmail");
-  const emailErr = document.getElementById("emailError");
-  const startBtn = document.getElementById("startBybitOrderBtn");
-  const payOrderLabel = document.getElementById("payOrderLabel");
-  const payInstructions = document.getElementById("payInstructions");
-  const payNetworkRow = document.getElementById("payNetworkRow");
-  const payChainLabel = document.getElementById("payChainLabel");
-  const payDestLabel = document.getElementById("payDestLabel");
-  const payUidValue = document.getElementById("payUidValue");
-  const payAmtLabel = document.getElementById("payAmtLabel");
-  const payExactValue = document.getElementById("payExactValue");
-  const txInputLabel = document.getElementById("txInputLabel");
-  const txInput = document.getElementById("bybitTxInput");
-  const verifyFeedback = document.getElementById("verifyFeedback");
-  const verifyBtn = document.getElementById("verifyBybitBtn");
-  const resetOrderBtn = document.getElementById("resetOrderBtn");
-  const copyUidBtn = document.getElementById("copyUidBtn");
-  const copyAmtBtn = document.getElementById("copyAmtBtn");
   const issuedCodeEl = document.getElementById("issuedCodeValue");
   const doneDaysTag = document.getElementById("doneDaysTag");
   const copyCodeBtn = document.getElementById("copyIssuedCodeBtn");
@@ -377,11 +355,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function saveDraft(stateObj) {
     try {
-      if (!stateObj) {
-        window.localStorage.removeItem(STORAGE_KEY);
-      } else {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stateObj));
-      }
+      if (!stateObj) window.localStorage.removeItem(STORAGE_KEY);
+      else window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stateObj));
     } catch (_) {}
   }
 
@@ -402,37 +377,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   setPlan("30d");
 
-  function setPaymentMethod(method) {
-    selectedPayMethod = method === "onchain_usdt" || method === "nowpayments" ? method : "bybit_uid";
-    payMethodBtns.forEach((b) => {
-      const on = b.getAttribute("data-pay-method") === selectedPayMethod;
-      b.classList.toggle("is-active", on);
-      b.setAttribute("aria-pressed", String(on));
-    });
-    if (chainPickerRow) chainPickerRow.hidden = selectedPayMethod !== "onchain_usdt";
-    if (startBtn) {
-      startBtn.textContent = selectedPayMethod === "nowpayments" ? "Pay with NOWPayments (300+ coins)" : "Get payment details";
-    }
-  }
-
-  function setChain(chain) {
-    selectedChain = chain || "BSC";
-    chainPills.forEach((b) => {
-      const on = b.getAttribute("data-chain") === selectedChain;
-      b.classList.toggle("is-active", on);
-      b.setAttribute("aria-pressed", String(on));
-    });
-  }
-
-  payMethodBtns.forEach((btn) => {
-    btn.addEventListener("click", () => setPaymentMethod(btn.getAttribute("data-pay-method")));
-  });
-  chainPills.forEach((btn) => {
-    btn.addEventListener("click", () => setChain(btn.getAttribute("data-chain")));
-  });
-  setPaymentMethod("bybit_uid");
-  setChain("BSC");
-
   function stopGatewayPoll() {
     if (gwPollTimer) {
       window.clearInterval(gwPollTimer);
@@ -442,7 +386,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function showCheckoutStep(which) {
     if (stepForm) stepForm.hidden = which !== "form";
-    if (stepPay) stepPay.hidden = which !== "pay";
     if (stepGateway) stepGateway.hidden = which !== "gateway";
     if (stepDone) stepDone.hidden = which !== "done";
     if (which !== "gateway") stopGatewayPoll();
@@ -455,21 +398,50 @@ document.addEventListener("DOMContentLoaded", () => {
     if (openNowPayLink && order.invoiceUrl) openNowPayLink.href = order.invoiceUrl;
   }
 
+  function populateDoneUi(code, days, emailSent) {
+    if (issuedCodeEl) issuedCodeEl.textContent = code;
+    if (doneDaysTag) doneDaysTag.textContent = `${days || 30} days`;
+    if (codeCopyFeedback) {
+      codeCopyFeedback.textContent = emailSent
+        ? "Backup receipt emailed to your checkout address."
+        : "Save this code now (copy button above).";
+    }
+  }
+
+  async function postCheckout(payload) {
+    const res = await fetch(NOWPAYMENTS_CHECKOUT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.ok === false) {
+      throw new Error(data.error || `Request failed (${res.status})`);
+    }
+    return data;
+  }
+
   async function pollGatewayStatus(silent) {
-    if (!currentOrder || currentOrder.paymentMethod !== "nowpayments" || !currentOrder.orderRef || !currentOrder.buyerEmail) return;
+    if (!currentOrder || !currentOrder.orderRef || !currentOrder.buyerEmail) return;
     if (!silent && checkNowPayBtn) {
       checkNowPayBtn.disabled = true;
       checkNowPayBtn.textContent = "Checking…";
     }
     try {
-      const res = await postCheckoutTo(NOWPAYMENTS_CHECKOUT_URL, {
+      const res = await postCheckout({
         action: "status",
         orderRef: currentOrder.orderRef,
         email: currentOrder.buyerEmail,
       });
       if (res.status === "paid" && res.code) {
         populateDoneUi(res.code, res.durationDays, !!res.emailSent);
-        saveDraft({ status: "paid", code: res.code, durationDays: res.durationDays, orderRef: res.orderRef || currentOrder.orderRef, emailSent: !!res.emailSent });
+        saveDraft({
+          status: "paid",
+          code: res.code,
+          durationDays: res.durationDays,
+          orderRef: res.orderRef || currentOrder.orderRef,
+          emailSent: !!res.emailSent,
+        });
         showCheckoutStep("done");
       } else if (gwFeedback && !silent) {
         gwFeedback.classList.remove("is-ok");
@@ -493,55 +465,24 @@ document.addEventListener("DOMContentLoaded", () => {
     gwPollTimer = window.setInterval(() => pollGatewayStatus(true), 8000);
   }
 
-  function populateOrderUi(order) {
-    currentOrder = order;
-    const isOnChain = order.paymentMethod === "onchain_usdt";
-    if (payOrderLabel) payOrderLabel.textContent = `Order ${order.orderRef}`;
-    if (payNetworkRow) payNetworkRow.hidden = !isOnChain;
-    if (payChainLabel) payChainLabel.textContent = order.chainLabel || order.chainType || "USDT";
-    if (payDestLabel) payDestLabel.textContent = isOnChain ? "Deposit Address" : "Bybit UID";
-    if (payUidValue) payUidValue.textContent = isOnChain ? (order.depositAddress || "-") : (order.bybitUid || "-");
-    if (payAmtLabel) payAmtLabel.textContent = isOnChain ? "Send USDT (net)" : "Send USDT";
-    if (payExactValue) payExactValue.textContent = `${order.exactUsdt} USDT`;
-    if (payInstructions) {
-      payInstructions.innerHTML = isOnChain
-        ? `Send <strong>at least ${order.exactUsdt} USDT</strong> (net after withdrawal fee) on <strong>${order.chainLabel || order.chainType}</strong> to the address below, then paste your Transaction Hash (TxHash).`
-        : "Open Bybit, go to <strong>Assets &rarr; Withdraw / Internal Transfer &rarr; Bybit UID</strong>, send the USDT amount below, then paste your Transfer ID from History.";
-    }
-    if (txInputLabel) txInputLabel.textContent = isOnChain ? "Transaction Hash / TxID" : "Bybit Transfer ID (TxID)";
-    if (txInput) txInput.placeholder = isOnChain ? "Paste TxHash (e.g. 0x... or explorer link)" : "Paste ID from Bybit History";
-    if (verifyBtn) verifyBtn.textContent = isOnChain ? "Verify TxHash & get code" : "Verify TxID & get code";
-  }
-
-  function populateDoneUi(code, days, emailSent) {
-    if (issuedCodeEl) issuedCodeEl.textContent = code;
-    if (doneDaysTag) doneDaysTag.textContent = `${days || 30} days`;
-    if (codeCopyFeedback) {
-      codeCopyFeedback.textContent = emailSent
-        ? "Backup receipt emailed to your checkout address."
-        : "";
-    }
-  }
-
-  // Restore unfinished order or paid code if buyer refreshes/reopens tab
+  // Restore unfinished order or paid code across page refresh / NOWPayments redirect
   const savedDraft = loadDraft();
   if (savedDraft) {
     if (savedDraft.status === "paid" && savedDraft.code) {
       populateDoneUi(savedDraft.code, savedDraft.durationDays, savedDraft.emailSent);
       showCheckoutStep("done");
-    } else if (savedDraft.orderRef && savedDraft.expiresAt && Date.parse(savedDraft.expiresAt) > Date.now()) {
+    } else if (
+      savedDraft.orderRef &&
+      savedDraft.buyerEmail &&
+      savedDraft.invoiceUrl &&
+      savedDraft.expiresAt &&
+      Date.parse(savedDraft.expiresAt) + 24 * 60 * 60 * 1000 > Date.now()
+    ) {
       setPlan(savedDraft.planId || "30d");
-      setPaymentMethod(savedDraft.paymentMethod || "bybit_uid");
-      if (savedDraft.chainType) setChain(savedDraft.chainType);
-      if (savedDraft.paymentMethod === "nowpayments") {
-        populateGatewayUi(savedDraft);
-        showCheckoutStep("gateway");
-        pollGatewayStatus(true);
-        startGatewayPoll();
-      } else {
-        populateOrderUi(savedDraft);
-        showCheckoutStep("pay");
-      }
+      populateGatewayUi(savedDraft);
+      showCheckoutStep("gateway");
+      pollGatewayStatus(true);
+      startGatewayPoll();
     } else {
       saveDraft(null);
     }
@@ -571,23 +512,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  async function postCheckoutTo(endpoint, payload) {
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || data.ok === false) {
-      throw new Error(data.error || `Request failed (${res.status})`);
-    }
-    return data;
-  }
-
-  async function postCheckout(payload) {
-    return postCheckoutTo(BYBIT_CHECKOUT_URL, payload);
-  }
-
   if (startBtn) {
     startBtn.addEventListener("click", async () => {
       const email = validateEmailField();
@@ -597,56 +521,29 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       const orig = startBtn.textContent;
       startBtn.disabled = true;
-      startBtn.textContent = selectedPayMethod === "nowpayments" ? "Creating invoice…" : "Creating order…";
+      startBtn.textContent = "Creating invoice…";
       if (emailErr) emailErr.textContent = "";
       try {
-        if (selectedPayMethod === "nowpayments") {
-          const order = await postCheckoutTo(NOWPAYMENTS_CHECKOUT_URL, {
-            action: "create",
-            planId: selectedPlanId,
-            email,
-          });
-          populateGatewayUi(order);
-          saveDraft(order);
-          if (gwFeedback) {
-            gwFeedback.classList.remove("is-ok");
-            gwFeedback.textContent = "Invoice ready — open checkout above, then wait here for confirmation.";
-          }
-          showCheckoutStep("gateway");
-          startGatewayPoll();
-          if (order.invoiceUrl) window.open(order.invoiceUrl, "_blank", "noopener,noreferrer");
-        } else {
-          const order = await postCheckout({
-            action: "create",
-            planId: selectedPlanId,
-            email,
-            paymentMethod: selectedPayMethod,
-            chainType: selectedPayMethod === "onchain_usdt" ? selectedChain : "",
-          });
-          populateOrderUi(order);
-          saveDraft(order);
-          if (verifyFeedback) {
-            verifyFeedback.classList.remove("is-ok");
-            verifyFeedback.textContent = "";
-          }
-          showCheckoutStep("pay");
+        const order = await postCheckout({
+          action: "create",
+          planId: selectedPlanId,
+          email,
+        });
+        populateGatewayUi(order);
+        saveDraft(order);
+        if (gwFeedback) {
+          gwFeedback.classList.remove("is-ok");
+          gwFeedback.textContent = "Invoice ready — open checkout above, then wait here for confirmation.";
         }
+        showCheckoutStep("gateway");
+        startGatewayPoll();
+        if (order.invoiceUrl) window.open(order.invoiceUrl, "_blank", "noopener,noreferrer");
       } catch (err) {
-        if (emailErr) emailErr.textContent = err.message || "Could not create order.";
+        if (emailErr) emailErr.textContent = err.message || "Could not create invoice.";
       } finally {
         startBtn.disabled = false;
-        startBtn.textContent = selectedPayMethod === "nowpayments" ? "Pay with NOWPayments (300+ coins)" : orig;
+        startBtn.textContent = orig;
       }
-    });
-  }
-
-  if (checkNowPayBtn) {
-    checkNowPayBtn.addEventListener("click", () => pollGatewayStatus(false));
-  }
-  if (resetGwOrderBtn) {
-    resetGwOrderBtn.addEventListener("click", () => {
-      saveDraft(null);
-      showCheckoutStep("form");
     });
   }
 
@@ -672,85 +569,25 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  if (copyUidBtn) {
-    copyUidBtn.addEventListener("click", () => {
-      const isOnChain = currentOrder?.paymentMethod === "onchain_usdt";
-      const val = isOnChain ? (currentOrder?.depositAddress || "") : (currentOrder?.bybitUid || "");
-      copyTextFeedback(copyUidBtn, val, verifyFeedback, isOnChain ? "Deposit address" : "Bybit UID");
+  if (checkNowPayBtn) {
+    checkNowPayBtn.addEventListener("click", () => pollGatewayStatus(false));
+  }
+  if (resetGwOrderBtn) {
+    resetGwOrderBtn.addEventListener("click", () => {
+      currentOrder = null;
+      saveDraft(null);
+      showCheckoutStep("form");
     });
   }
-  if (copyAmtBtn) {
-    copyAmtBtn.addEventListener("click", () => {
-      copyTextFeedback(copyAmtBtn, currentOrder?.exactUsdt || "", verifyFeedback, "Exact USDT amount");
-    });
-  }
-
-  if (verifyBtn) {
-    verifyBtn.addEventListener("click", async () => {
-      if (!currentOrder?.orderRef) return;
-      const isOnChain = currentOrder?.paymentMethod === "onchain_usdt";
-      const txVal = (txInput?.value || "").trim();
-      if (txVal.length < 6) {
-        if (verifyFeedback) {
-          verifyFeedback.classList.remove("is-ok");
-          verifyFeedback.textContent = isOnChain
-            ? "Paste your full Transaction Hash (TxHash) from your wallet or exchange."
-            : "Paste your full Bybit Transfer ID (TxID) from Assets -> History -> Details.";
-        }
-        txInput?.focus();
-        return;
-      }
-      const orig = verifyBtn.textContent;
-      verifyBtn.disabled = true;
-      verifyBtn.textContent = isOnChain ? "Checking blockchain…" : "Checking Bybit…";
-      if (verifyFeedback) {
-        verifyFeedback.classList.remove("is-ok");
-        verifyFeedback.textContent = "";
-      }
-      try {
-        const res = await postCheckout({
-          action: "verify",
-          orderRef: currentOrder.orderRef,
-          txId: txVal,
-        });
-        if (res.status === "paid" && res.code) {
-          populateDoneUi(res.code, res.durationDays, !!res.emailSent);
-          saveDraft({ status: "paid", code: res.code, durationDays: res.durationDays, orderRef: res.orderRef || currentOrder.orderRef, emailSent: !!res.emailSent });
-          showCheckoutStep("done");
-        } else {
-          if (verifyFeedback) {
-            verifyFeedback.classList.remove("is-ok");
-            verifyFeedback.textContent = res.message || "Payment not confirmed yet — wait a few seconds and click Verify again.";
-          }
-        }
-      } catch (err) {
-        if (verifyFeedback) {
-          verifyFeedback.classList.remove("is-ok");
-          verifyFeedback.textContent = err.message || "Verification failed.";
-        }
-      } finally {
-        verifyBtn.disabled = false;
-        verifyBtn.textContent = orig;
-      }
-    });
-  }
-
   if (copyCodeBtn) {
     copyCodeBtn.addEventListener("click", () => {
       copyTextFeedback(copyCodeBtn, issuedCodeEl?.textContent || "", codeCopyFeedback, "Access code");
-    });
-  }
-  if (resetOrderBtn) {
-    resetOrderBtn.addEventListener("click", () => {
-      saveDraft(null);
-      showCheckoutStep("form");
     });
   }
   if (buyAnotherBtn) {
     buyAnotherBtn.addEventListener("click", () => {
       currentOrder = null;
       saveDraft(null);
-      if (txInput) txInput.value = "";
       showCheckoutStep("form");
     });
   }

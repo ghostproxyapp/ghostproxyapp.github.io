@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0B4F8A">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/radio-canada-big.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20270102">
+  <link rel="stylesheet" href="styles.css?v=20270103">
 </head>
 <body>
   <header class="site-header" id="siteHeader">
@@ -251,7 +251,7 @@
       <div class="container">
         <div class="section-head">
           <h2>Buy an access code with Crypto</h2>
-          <p class="lead">Choose Bybit UID (zero fee), direct On-Chain USDT, or NOWPayments (300+ coins including BTC, LTC, ETH, SOL, and USDT).</p>
+          <p class="lead">Pay securely via NOWPayments using BTC, LTC, ETH, SOL, USDT, or 300+ coins. Your code appears here automatically and is emailed to you.</p>
         </div>
 
         <div class="pricing-layout">
@@ -259,7 +259,7 @@
             <article class="plan-card" data-plan-card="30d">
               <div class="plan-top">
                 <h3>30-Day Access</h3>
-                <span class="plan-price"><span class="mono">$5</span> USDT</span>
+                <span class="plan-price"><span class="mono">$5</span> USD</span>
               </div>
               <p>One device lock with email recovery on the same phone or PC for 30 days from first activation.</p>
               <button type="button" class="btn btn-primary" data-buy-plan="30d">Buy 30-day code</button>
@@ -268,7 +268,7 @@
             <article class="plan-card" data-plan-card="60d">
               <div class="plan-top">
                 <h3>60-Day Access</h3>
-                <span class="plan-price"><span class="mono">$9</span> USDT</span>
+                <span class="plan-price"><span class="mono">$9</span> USD</span>
               </div>
               <p>Two months on one device with email recovery and Android or Windows access.</p>
               <button type="button" class="btn btn-secondary" data-buy-plan="60d">Buy 60-day code</button>
@@ -277,80 +277,15 @@
 
           <div class="checkout-panel" id="checkoutPanel" aria-live="polite">
             <div id="checkoutStepForm">
-              <h3 id="checkoutPlanHeading">30-Day Access ($5 USDT)</h3>
-              <p class="checkout-hint">Choose your crypto payment method and enter your email. A backup receipt is emailed once verified.</p>
-
-              <div class="field-stack">
-                <span class="field-label">Payment method</span>
-                <div class="pay-mode-grid" role="radiogroup" aria-label="Crypto payment method">
-                  <button type="button" class="pay-mode-btn is-active" data-pay-method="bybit_uid" aria-pressed="true">
-                    <strong>Bybit UID</strong>
-                    <span>Zero fee &bull; Instant</span>
-                  </button>
-                  <button type="button" class="pay-mode-btn" data-pay-method="onchain_usdt" aria-pressed="false">
-                    <strong>On-Chain USDT</strong>
-                    <span>BEP20 / TRC20 / SOL</span>
-                  </button>
-                  <button type="button" class="pay-mode-btn" data-pay-method="nowpayments" aria-pressed="false">
-                    <strong>NOWPayments</strong>
-                    <span>300+ coins &bull; 0.5% fee</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="field-stack" id="chainPickerRow" hidden>
-                <span class="field-label">Select USDT network</span>
-                <div class="chain-pills" role="radiogroup" aria-label="USDT Network">
-                  <button type="button" class="chain-pill is-active" data-chain="BSC" aria-pressed="true">BEP20 (BNB)</button>
-                  <button type="button" class="chain-pill" data-chain="TRX" aria-pressed="false">TRC20 (TRON)</button>
-                  <button type="button" class="chain-pill" data-chain="SOL" aria-pressed="false">Solana (SOL)</button>
-                </div>
-              </div>
-
+              <h3 id="checkoutPlanHeading">30-Day Access ($5 USD)</h3>
+              <p class="checkout-hint">Enter your email, then pay on NOWPayments with any supported coin. A backup receipt is emailed once confirmed.</p>
               <div class="field-stack">
                 <label for="buyerEmail">Email address</label>
                 <input id="buyerEmail" class="text-input" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com">
                 <span class="field-error" id="emailError" aria-live="polite"></span>
               </div>
               <div class="checkout-actions">
-                <button type="button" class="btn btn-primary" id="startBybitOrderBtn">Get payment details</button>
-              </div>
-            </div>
-
-            <div id="checkoutStepPay" hidden>
-              <div class="visual-head">
-                <span class="visual-title" id="payOrderLabel">Order ORD-000000</span>
-                <span class="visual-tag" id="payTimerTag">60m window</span>
-              </div>
-              <p class="checkout-hint" id="payInstructions">Open Bybit, go to <strong>Assets &rarr; Withdraw / Internal Transfer &rarr; Bybit UID</strong>, send the USDT amount below, then paste your Transfer ID from History.</p>
-              <div class="session-rows">
-                <div class="session-row" id="payNetworkRow" hidden>
-                  <span class="session-k">Network</span>
-                  <span class="session-v" id="payChainLabel">-</span>
-                </div>
-                <div class="session-row">
-                  <span class="session-k" id="payDestLabel">Bybit UID</span>
-                  <div class="row-copy-wrap">
-                    <span class="session-v mono" id="payUidValue">-</span>
-                    <button type="button" class="btn-inline" id="copyUidBtn">Copy</button>
-                  </div>
-                </div>
-                <div class="session-row">
-                  <span class="session-k" id="payAmtLabel">Send USDT</span>
-                  <div class="row-copy-wrap">
-                    <span class="session-v mono" id="payExactValue">-</span>
-                    <button type="button" class="btn-inline" id="copyAmtBtn">Copy</button>
-                  </div>
-                </div>
-              </div>
-              <div class="field-stack">
-                <label for="bybitTxInput" id="txInputLabel">Bybit Transfer ID (TxID)</label>
-                <input id="bybitTxInput" class="text-input mono" type="text" autocomplete="off" placeholder="Paste ID from Bybit History">
-              </div>
-              <span class="field-error" id="verifyFeedback" aria-live="polite"></span>
-              <div class="checkout-actions">
-                <button type="button" class="btn btn-primary" id="verifyBybitBtn">Verify TxID &amp; get code</button>
-                <button type="button" class="btn btn-ghost" id="resetOrderBtn">Change plan / method</button>
+                <button type="button" class="btn btn-primary" id="startCheckoutBtn">Pay with NOWPayments</button>
               </div>
             </div>
 
@@ -363,7 +298,7 @@
               <div class="checkout-actions">
                 <a class="btn btn-primary" id="openNowPayLink" href="#pricing" target="_blank" rel="noopener noreferrer">Open NOWPayments checkout</a>
                 <button type="button" class="btn btn-secondary" id="checkNowPayBtn">Check payment status</button>
-                <button type="button" class="btn btn-ghost" id="resetGwOrderBtn">Change plan / method</button>
+                <button type="button" class="btn btn-ghost" id="resetGwOrderBtn">Change plan</button>
               </div>
               <span class="field-error" id="gwFeedback" aria-live="polite"></span>
             </div>
@@ -418,6 +353,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=20270102"></script>
+  <script src="app.js?v=20270103"></script>
 </body>
 </html>
